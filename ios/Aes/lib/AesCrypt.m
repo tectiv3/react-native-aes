@@ -40,6 +40,10 @@
     NSData *passwordData = [password dataUsingEncoding:NSUTF8StringEncoding];
     NSData *saltData = [salt dataUsingEncoding:NSUTF8StringEncoding];
 
+    if (length < 8 || cost < 1 || cost > UINT_MAX) {
+        return nil;
+    }
+
     // Hash key (hexa decimal) string data length.
     NSMutableData *hashKeyData = [NSMutableData dataWithLength:length/8];
 
@@ -65,9 +69,9 @@
                     hashKeyData.mutableBytes,
                     hashKeyData.length);
 
-    if (status == kCCParamError) {
-        NSLog(@"Key derivation error");
-        return @"";
+    if (status != kCCSuccess) {
+        NSLog(@"Key derivation error, %d", status);
+        return nil;
     }
 
     return [self toHex:hashKeyData];
@@ -95,6 +99,11 @@
             break;
     }
 
+    if (keyData.length < keyLength || (ivData.length > 0 && ivData.length < kCCBlockSizeAES128)) {
+        NSLog(@"AES error, key or iv too short");
+        return nil;
+    }
+
     NSMutableData * buffer = [[NSMutableData alloc] initWithLength:[data length] + kCCBlockSizeAES128];
 
     CCCryptorStatus cryptStatus = CCCrypt(
@@ -120,8 +129,6 @@
     NSData *keyData = [self fromHex:key];
     NSData *ivData = [self fromHex:iv];
     //    NSData *keyData = [key dataUsingEncoding:NSUTF8StringEncoding];
-    size_t numBytes = 0;
-    
     NSArray *aesAlgorithms = @[@"aes-128-ctr", @"aes-192-ctr", @"aes-256-ctr"];
     size_t item = [aesAlgorithms indexOfObject:algorithm];
     size_t keyLength;
@@ -135,6 +142,11 @@
         default:
             keyLength = kCCKeySizeAES256;
             break;
+    }
+
+    if (keyData.length < keyLength || (ivData.length > 0 && ivData.length < kCCBlockSizeAES128)) {
+        NSLog(@"AES error, key or iv too short");
+        return nil;
     }
 
     NSMutableData * buffer = [[NSMutableData alloc] initWithLength:[data length] + kCCBlockSizeAES128];
@@ -155,41 +167,40 @@
                     kCCModeOptionCTR_BE,
                     &cryptor);
 
-    if (cryptStatus == kCCSuccess) {
-            //Update Cryptor
-            CCCryptorStatus update = CCCryptorUpdate(cryptor,
-                    data.bytes,
-                    data.length,
-                    buffer.mutableBytes,
-                    buffer.length,
-                    &numBytes);
-            if (update == kCCSuccess)
-            {
-             //Cut Data Out with nedded length
-                buffer.length = numBytes;
-
-             //Final Cryptor
-             CCCryptorStatus final = CCCryptorFinal(cryptor, //CCCryptorRef cryptorRef,
-                                                    buffer.mutableBytes, //void *dataOut,
-                                                    buffer.length, // size_t dataOutAvailable,
-                                                    &numBytes); // size_t *dataOutMoved)
-
-             if (final == kCCSuccess)
-             {
-              //Release Cryptor
-              //CCCryptorStatus release =
-              CCCryptorRelease(cryptor); //CCCryptorRef cryptorRef
-             }
-             return buffer;
-        }
+    if (cryptStatus != kCCSuccess) {
+        NSLog(@"AES error, %d", cryptStatus);
+        return nil;
     }
-    NSLog(@"AES error, %d", cryptStatus);
-    return nil;
+
+    size_t updateMoved = 0;
+    size_t finalMoved = 0;
+    CCCryptorStatus update = CCCryptorUpdate(cryptor,
+                                             data.bytes,
+                                             data.length,
+                                             buffer.mutableBytes,
+                                             buffer.length,
+                                             &updateMoved);
+    CCCryptorStatus final = kCCSuccess;
+    if (update == kCCSuccess) {
+        final = CCCryptorFinal(cryptor,
+                               (uint8_t *)buffer.mutableBytes + updateMoved,
+                               buffer.length - updateMoved,
+                               &finalMoved);
+    }
+    CCCryptorRelease(cryptor);
+
+    if (update != kCCSuccess || final != kCCSuccess) {
+        NSLog(@"AES error, update %d final %d", update, final);
+        return nil;
+    }
+    buffer.length = updateMoved + finalMoved;
+    return buffer;
 }
 
 + (NSString *) encrypt: (NSString *)clearText key: (NSString *)key iv: (NSString *)iv algorithm: (NSString *)algorithm {
     if ([algorithm containsString:@"ctr"]) {
         NSData *result = [self AESCTR:@"encrypt" data:[clearText dataUsingEncoding:NSUTF8StringEncoding] key:key iv:iv algorithm:algorithm];
+        if (result == nil) return nil;
         return [self toHex:result];
     }
     else{
@@ -201,10 +212,14 @@
 + (NSString *) decrypt: (NSString *)cipherText key: (NSString *)key iv: (NSString *)iv algorithm: (NSString *)algorithm {
     if ([algorithm containsString:@"ctr"]) {
         NSData *result = [self AESCTR:@"decrypt" data:[self fromHex:cipherText] key:key iv:iv algorithm:algorithm];
+        if (result == nil) return nil;
         return [[NSString alloc] initWithData:result encoding:NSUTF8StringEncoding];
     }
     else{
-        NSData *result = [self AESCBC:@"decrypt" data:[[NSData alloc] initWithBase64EncodedString:cipherText options:0] key:key iv:iv algorithm:algorithm];
+        NSData *cipherData = [[NSData alloc] initWithBase64EncodedString:cipherText options:0];
+        if (cipherData == nil) return nil;
+        NSData *result = [self AESCBC:@"decrypt" data:cipherData key:key iv:iv algorithm:algorithm];
+        if (result == nil) return nil;
         return [[NSString alloc] initWithData:result encoding:NSUTF8StringEncoding];
     }
 }
@@ -255,6 +270,9 @@
 }
 
 + (NSString *) randomKey: (NSInteger)length {
+    if (length < 0) {
+        return nil;
+    }
     NSMutableData *data = [NSMutableData dataWithLength:length];
     int result = SecRandomCopyBytes(kSecRandomDefault, length, data.mutableBytes);
     if (result != noErr) {
