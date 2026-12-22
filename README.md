@@ -1,152 +1,278 @@
 # React Native AES
 
-AES encryption/decryption for react-native
+AES encryption/decryption native module for React Native.
+
+Requires React Native 0.89 or newer (New Architecture), iOS 15.1, Android API 24. Older apps should use 3.x.
+Works in Expo development builds, not in Expo Go.
 
 ## Installation
 
 ```sh
-npm install --save react-native-aes-crypto
+npm install react-native-aes-crypto
 ```
 
-or
+### iOS (CocoaPods)
 
 ```sh
-yarn add react-native-aes-crypto
+cd ios && pod install
 ```
 
-### Installation (iOS)
+### Android
 
-##### Using CocoaPods (React Native 0.60 and higher)
-
-```sh
-cd ios
-pod install
-```
-
-##### Using React Native Link (React Native 0.59 and lower)
-
-Run `react-native link react-native-aes-crypto` after which you should be able to use this library on iOS.
-
-### Installation (Android)
-
-##### React Native 0.60 and higher
-
--   Linking is done automatically
-
-##### Using React Native Link (React Native 0.59 and lower)
-
--   In `android/settings.gradle`
-
-```gradle
-...
-include ':react-native-aes-crypto'
-project(':react-native-aes-crypto').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-aes-crypto/android')
-```
-
--   In `android/app/build.gradle`
-
-```gradle
-...
-dependencies {
-    ...
-    compile project(':react-native-aes-crypto')
-}
-```
-
--   register module (in MainApplication.java)
-
-```java
-......
-import com.tectiv3.aes.AesPackage;
-
-......
-
-@Override
-protected List<ReactPackage> getPackages() {
-   ......
-   new AesPackage(),
-   // or
-   // packages.add(new AesPackage());
-   ......
-}
-```
+Linking is automatic via autolinking.
 
 ## Usage
 
-### Demo project
+```typescript
+import { encrypt, decrypt, pbkdf2, hmac256, randomKey } from 'react-native-aes-crypto'
 
-[link](https://github.com/tectiv3/react-native-aes-demo)
-
-### Example
-
-```js
-import { NativeModules, Platform } from 'react-native'
-import Aes from 'react-native-aes-crypto'
-
-const generateKey = (password, salt, cost, length) => Aes.pbkdf2(password, salt, cost, length, 'sha256')
-
-const encryptData = (text, key) => {
-    return Aes.randomKey(16).then(iv => {
-        return Aes.encrypt(text, key, iv, 'aes-256-cbc').then(cipher => ({
-            cipher,
-            iv,
-        }))
-    })
+// One SHA-512 PBKDF2 block yields 64 bytes: 32 for AES, 32 for HMAC. Never use one key for both.
+const deriveKeys = async (password: string, salt: string) => {
+    const keys = await pbkdf2(password, salt, 220000, 512, 'sha512')
+    return { encKey: keys.slice(0, 64), macKey: keys.slice(64) }
 }
 
-const decryptData = (encryptedData, key) => Aes.decrypt(encryptedData.cipher, key, encryptedData.iv, 'aes-256-cbc')
-
-try {
-    generateKey('Arnold', 'salt', 5000, 256).then(key => {
-        console.log('Key:', key)
-        encryptData('These violent delights have violent ends', key)
-            .then(({ cipher, iv }) => {
-                console.log('Encrypted:', cipher)
-
-                decryptData({ cipher, iv }, key)
-                    .then(text => {
-                        console.log('Decrypted:', text)
-                    })
-                    .catch(error => {
-                        console.log(error)
-                    })
-
-                Aes.hmac256(cipher, key).then(hash => {
-                    console.log('HMAC', hash)
-                })
-            })
-            .catch(error => {
-                console.log(error)
-            })
-    })
-} catch (e) {
-    console.error(e)
+const seal = async (text: string, password: string) => {
+    const salt = await randomKey(16)
+    const { encKey, macKey } = await deriveKeys(password, salt)
+    const iv = await randomKey(16)
+    const cipher = await encrypt(text, encKey, iv, 'aes-256-cbc')
+    const mac = await hmac256(iv + cipher, macKey)
+    return { salt, iv, cipher, mac }
 }
-```
 
-#### Or
-
-```js
-async function asyncDecrypt(cipher, key, iv) {
-    try {
-        var text = await decryptData({ cipher, iv }, key)
-        console.log(text)
-        return text
-    } catch (e) {
-        console.error(e)
+const open = async (
+    sealed: { salt: string; iv: string; cipher: string; mac: string },
+    password: string
+) => {
+    const { encKey, macKey } = await deriveKeys(password, sealed.salt)
+    if ((await hmac256(sealed.iv + sealed.cipher, macKey)) !== sealed.mac) {
+        throw new Error('Wrong password or tampered data')
     }
+    return decrypt(sealed.cipher, encKey, sealed.iv, 'aes-256-cbc')
+}
+
+const sealed = await seal('These violent delights have violent ends', 'Arnold')
+console.log(await open(sealed, 'Arnold'))
+```
+
+### AES-GCM (Authenticated Encryption)
+
+```typescript
+import { encryptGcm, decryptGcm, randomKey } from 'react-native-aes-crypto'
+
+const key = await randomKey(32) // 256-bit key
+const iv = await randomKey(12) // 12-byte IV required for GCM
+
+const cipher = await encryptGcm('sensitive data', key, iv, 'optional-aad')
+const plaintext = await decryptGcm(cipher, key, iv, 'optional-aad')
+```
+
+### Binary data
+
+Pass `'base64'` as the last argument to encrypt bytes instead of text, or to get decrypted bytes back as base64.
+Without it, `decrypt` rejects plaintext that is not valid UTF-8, such as an image.
+
+```typescript
+const cipher = await encrypt(jpegBase64, key, iv, 'aes-256-cbc', 'base64')
+const jpeg = await decrypt(cipher, key, iv, 'aes-256-cbc', 'base64')
+
+const sealed = await encryptGcm(jpegBase64, key, gcmIv, '', 'base64')
+```
+
+## API Reference
+
+All functions return promises. Invalid arguments reject with a descriptive error before reaching native code.
+Text is UTF-8; keys and IVs are hex (upper or lower case, even length); ciphertext and binary plaintext are standard
+base64 with padding and no whitespace. The default export (`import Aes from 'react-native-aes-crypto'`) is an object
+with the same functions.
+
+### Encryption
+
+- **`encrypt(data, key, iv, algorithm, encoding = 'utf8')`** — Encrypt plaintext. Returns base64.
+- **`decrypt(ciphertext, key, iv, algorithm, encoding = 'utf8')`** — Decrypt base64 ciphertext. Rejects on a padding
+  error, or with `'utf8'` if the plaintext is not valid UTF-8.
+
+| Parameter             | Type           | Description                                                                              |
+| --------------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| `data` / `ciphertext` | `string`       | Plaintext (may be empty) or base64 ciphertext                                            |
+| `key`                 | `string`       | Hex key; 16, 24 or 32 bytes to match `algorithm`                                         |
+| `iv`                  | `string`       | Hex IV, 16 bytes                                                                         |
+| `algorithm`           | `AesAlgorithm` | `aes-128-cbc`, `aes-192-cbc`, `aes-256-cbc`, `aes-128-ctr`, `aes-192-ctr`, `aes-256-ctr` |
+| `encoding`            | `Encoding`     | Plaintext as `'utf8'` text or `'base64'` bytes                                           |
+
+CBC uses PKCS#7 padding, which for AES is the same as what Java and .NET call PKCS#5. CTR is unpadded and treats the
+IV as a 128-bit big-endian counter.
+
+### Authenticated Encryption
+
+- **`encryptGcm(data, key, iv, aad = '', encoding = 'utf8')`** — AES-GCM. Returns base64 of ciphertext followed by
+  the 16-byte tag.
+- **`decryptGcm(ciphertext, key, iv, aad = '', encoding = 'utf8')`** — Rejects if authentication fails.
+
+`key` is 16, 24 or 32 bytes of hex; `iv` is 12 bytes of hex; `aad` is UTF-8 text that is authenticated but not
+encrypted; `encoding` works as for `encrypt`. The tag is always 128 bits.
+
+### Key Derivation
+
+- **`pbkdf2(password, salt, cost, length, algorithm)`** — PBKDF2-HMAC. Returns hex.
+
+| Parameter   | Type             | Description                                            |
+| ----------- | ---------------- | ------------------------------------------------------ |
+| `password`  | `string`         | UTF-8 password (may be empty)                          |
+| `salt`      | `string`         | UTF-8 salt, not empty                                  |
+| `cost`      | `number`         | Iteration count, integer ≥ 1 (see Security Guidance)   |
+| `length`    | `number`         | Key length **in bits**, multiple of 8 from 128 to 8192 |
+| `algorithm` | `PbkdfAlgorithm` | `sha1`, `sha256`, `sha512`                             |
+
+### Hashing & HMAC
+
+- **`hmac256(data, key)`** / **`hmac512(data, key)`** — HMAC-SHA256/512 of UTF-8 `data` with a non-empty hex key.
+  Returns hex.
+- **`sha256(text)`** / **`sha512(text)`** — Returns hex.
+- **~~`sha1(text)`~~** — Deprecated. Use `sha256` or `sha512`.
+
+### Utilities
+
+- **`randomKey(length)`** — `length` random bytes (1 to 1024) from the platform CSPRNG. Returns hex.
+- **`randomUuid()`** — Random UUID v4, lowercase.
+
+### Errors
+
+Arguments are validated in JS first; those errors are plain `Error`/`TypeError`/`RangeError` with a message naming
+the argument. Failures in native code reject with an `Error` whose `code` and `message` are the same on iOS and
+Android:
+
+| `code`                                    | Raised by                  | Typical cause                                      |
+| ----------------------------------------- | -------------------------- | -------------------------------------------------- |
+| `encrypt_fail`                            | `encrypt`                  | —                                                  |
+| `decrypt_fail`                            | `decrypt`                  | wrong key or IV (bad padding), plaintext not UTF-8 |
+| `encrypt_gcm_fail`                        | `encryptGcm`               | —                                                  |
+| `decrypt_gcm_fail`                        | `decryptGcm`               | wrong key, IV or AAD, tampered ciphertext or tag   |
+| `keygen_fail`                             | `pbkdf2`                   | —                                                  |
+| `hmac_fail`                               | `hmac256`, `hmac512`       | —                                                  |
+| `sha1_fail`, `sha256_fail`, `sha512_fail` | `sha1`, `sha256`, `sha512` | —                                                  |
+| `random_fail`                             | `randomKey`                | —                                                  |
+
+A dash means the JS validation already rules out every known cause.
+
+## Same results on iOS and Android
+
+Both platforms return byte-identical output for the same input and reject the same inputs with the same error. Data
+encrypted on one decrypts on the other, and on any standard AES implementation. This is tested, not assumed:
+`test/vectors/vectors.json` holds reference results computed with Python's `cryptography` (OpenSSL). The same checks
+run against the iOS and Android code in CI, on devices through the [example app](example/), and in the jest mock.
+Check names ending in `(#NN)` guard against the GitHub issue with that number.
+
+## Decrypting on a server
+
+Ciphertext is plain AES with the key and IV you chose, so any AES library can decrypt it. Node.js:
+
+```javascript
+const crypto = require('crypto')
+
+// encrypt(text, key, iv, 'aes-256-cbc')
+const decipher = crypto.createDecipheriv(
+    'aes-256-cbc',
+    Buffer.from(key, 'hex'),
+    Buffer.from(iv, 'hex')
+)
+const text = decipher.update(cipher, 'base64', 'utf8') + decipher.final('utf8')
+
+// encryptGcm(text, key, iv, aad): the last 16 bytes are the tag
+const data = Buffer.from(cipher, 'base64')
+const gcm = crypto.createDecipheriv('aes-256-gcm', Buffer.from(key, 'hex'), Buffer.from(iv, 'hex'))
+gcm.setAAD(Buffer.from(aad, 'utf8'))
+gcm.setAuthTag(data.subarray(-16))
+const plain = Buffer.concat([gcm.update(data.subarray(0, -16)), gcm.final()]).toString('utf8')
+```
+
+OpenSSL command line (CBC and CTR; `openssl enc` does not support GCM):
+
+```sh
+echo "$cipher" | openssl enc -d -aes-256-cbc -K "$key" -iv "$iv" -base64 -A
+```
+
+Elsewhere use the same parameters: AES-CBC with PKCS#7/PKCS#5 padding or AES-CTR without padding, the raw key and IV
+bytes decoded from hex, and the ciphertext decoded from base64. For GCM the input is ciphertext followed by a 16-byte
+tag.
+
+## Testing with Jest
+
+The package ships a mock that runs real crypto in Node, with the same validation and the same native error codes:
+
+```javascript
+jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest'))
+```
+
+## Limits
+
+- **Whole messages only.** Data passes between JS and native code as one string, so there is no streaming or file
+  API. Read the file as base64 (e.g. with a file-system library) and use `encoding = 'base64'`. The example app
+  round-trips 24 MB on both platforms (#35). Memory use while a call runs is several times the input size; on
+  Android it is in the Java heap, and 24 MB came close to the 192 MB heap limit of the test emulator. A call that runs
+  out of memory rejects instead of crashing the app.
+- **The native module is a TurboModule**, which calls native code through JSI; there is no bridge serialization.
+- **App Store export compliance:** the iOS code uses Apple's CommonCrypto and CryptoKit and ships no cryptography of
+  its own. Whether your app is exempt from export documentation depends on what your app uses encryption for; see
+  Apple's export compliance documentation.
+
+## Security Guidance
+
+- **Always use a random IV** — generate with `randomKey(16)` for CBC/CTR, `randomKey(12)` for GCM
+- **Never reuse an IV** with the same key; for GCM, reuse breaks both confidentiality and authenticity
+- **Prefer GCM**, or authenticate CBC/CTR ciphertext with `hmac256` over IV + ciphertext (encrypt-then-MAC)
+- **Use sufficient PBKDF2 iterations** — OWASP Password Storage Cheat Sheet: 600,000 for SHA-256, 220,000 for SHA-512; SHA-1 is legacy only
+- **The `length` parameter in `pbkdf2` is in bits** — use 256 for a 32-byte key
+
+## Migrating from v3
+
+- **Minimum RN 0.89 (New Architecture only)**, iOS 15.1, Android API 24; visionOS is no longer supported
+- **Validation is strict and identical on iOS and Android.** v3 accepted, and handled differently per platform:
+  null/empty IVs, keys longer than the algorithm needs, odd-length or non-hex strings, base64 with whitespace or
+  without padding, and upper-case algorithm names. v4 rejects all of these.
+- **`pbkdf2Sync` removed** — use the async `pbkdf2`
+- **`decrypt` rejects invalid UTF-8** instead of returning replacement characters (Android) or failing silently
+- **`randomUuid` is lowercase** on both platforms (v3 iOS returned upper case)
+- **Empty inputs are allowed** where they are well defined (empty plaintext, empty hash/HMAC data, empty password)
+
+### CTR ciphertext from v3
+
+v4 CTR output is unpadded base64 on both platforms. v3 produced a different format on each platform:
+
+- **v3 iOS** returned hex. Convert it before decrypting with v4:
+  `Buffer.from(hexCiphertext, 'hex').toString('base64')`. (v3 iOS also stopped carrying the counter at 64 bits; this
+  only matters if the IV's low 64 bits were within a few blocks of `ffffffffffffffff`, which random IVs essentially
+  never are.)
+- **v3 Android** returned base64 of PKCS#7-padded output. v4 decrypts it to the plaintext followed by 1–16 padding
+  characters. Strip them after decrypting:
+
+```typescript
+const stripV3AndroidCtrPadding = (text: string) => {
+    const n = text.charCodeAt(text.length - 1)
+    const padded =
+        n >= 1 &&
+        n <= 16 &&
+        n <= text.length &&
+        [...text.slice(-n)].every(c => c.charCodeAt(0) === n)
+    return padded ? text.slice(0, -n) : text
 }
 ```
 
-### methods
+### Other v3 inputs that v4 rejects
 
--   `encrypt(text, key, iv, algorithm)`
--   `decrypt(base64, key, iv, algorithm)`
--   `pbkdf2(text, salt, cost, length, algorithm)`
--   `hmac256(cipher, key)`
--   `hmac512(cipher, key)`
--   `sha1(text)`
--   `sha256(text)`
--   `sha512(text)`
--   `randomUuid()`
--   `randomKey(length)`
+Data encrypted by v3 with these inputs can still be decrypted by passing what v3 actually used:
+
+| v3 input                                                                     | What v3 used                                         | Pass to v4                                             |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
+| `null` IV (both platforms) or `''` IV (iOS)                                  | 16 zero bytes                                        | `'00'.repeat(16)`                                      |
+| IV longer than 16 bytes (iOS)                                                | its first 16 bytes                                   | `iv.slice(0, 32)`                                      |
+| Key longer than the algorithm's size (iOS), e.g. 32 bytes with `aes-128-cbc` | its first 16/24 bytes                                | `key.slice(0, 32)` or `key.slice(0, 48)`               |
+| Key longer than the algorithm's size (Android)                               | the whole key, so the key size chose AES-128/192/256 | the algorithm that matches the key, e.g. `aes-256-cbc` |
+| Upper-case algorithm name                                                    | the same algorithm                                   | the lower-case name                                    |
+
+Re-encrypt migrated data with v4 so that it does not depend on the platform it was created on.
+
+## License
+
+MIT

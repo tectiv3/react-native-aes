@@ -1,0 +1,58 @@
+# Changelog
+
+## [4.0.0] - Unreleased
+
+### Breaking Changes
+
+- Minimum React Native 0.89 (New Architecture only), iOS 15.1, Android API 24, Node 22.13 for tooling
+- All functions return promises; invalid arguments reject (never throw synchronously)
+- Inputs are validated identically in JS, iOS and Android:
+    - key length must match the algorithm (16/24/32 bytes); CBC/CTR IV must be 16 bytes, GCM IV 12 bytes
+    - hex must be even-length `[0-9a-fA-F]`; base64 must be standard, padded, without whitespace
+    - algorithm names are lower case only; unknown names reject
+    - PBKDF2: `cost` integer ≥ 1, `length` a multiple of 8 between 128 and 8192 bits, non-empty salt
+    - `randomKey`: 1 to 1024 bytes
+- CTR output is unpadded base64 on both platforms (v3: hex on iOS, PKCS#7-padded base64 on Android). See the README
+  for decrypting v3 CTR data.
+- `decrypt`/`decryptGcm` reject if the plaintext is not valid UTF-8
+- `randomUuid` returns lower case on iOS (as on Android)
+- `pbkdf2Sync` removed
+- Default export is now an object of the validated functions rather than the raw native module
+- Native errors use the same `code` and `message` on iOS and Android (see README "Errors"); Android no longer
+  exposes provider messages such as `error:1e000065:Cipher...`
+
+### Fixed
+
+- iOS: CTR counter now carries across all 128 bits (CommonCrypto's CTR mode wraps the low 64 bits)
+- iOS: AES-GCM uses CryptoKit; the CommonCrypto GCM functions are private and did not compile
+- iOS: TurboModule method signatures match the codegen spec (the previous selectors crashed on first call)
+- iOS: a leading UTF-8 BOM in decrypted text is kept, as on Android
+- iOS/Android: empty CBC ciphertext rejects instead of decrypting to an empty string
+- Android: base64 decoding no longer skips invalid characters
+- Android: invalid UTF-8/UTF-16 no longer turns into replacement characters
+- Android: long-running calls (PBKDF2) run on a dedicated executor instead of the shared native-modules thread
+- Large inputs (tested with 24 MB) no longer fail with "Malformed calls from JS" (#35)
+- All 3.3.1 fixes (key/IV length checks, PBKDF2 parameter and status checks, no empty-string results on failure)
+
+### Added
+
+- AES-GCM authenticated encryption (`encryptGcm`, `decryptGcm`), 128-bit tag
+- `encoding` argument (`'utf8'` or `'base64'`) on `encrypt`, `decrypt`, `encryptGcm` and `decryptGcm` for binary
+  plaintext (#65, #77)
+- Jest mock with real crypto: `jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest'))`
+  (#42)
+- README: decrypting on a server (Node.js, OpenSSL), jest, limits, export compliance
+- TypeScript source with codegen spec; named exports
+- Empty inputs where well defined: empty plaintext, empty hash/HMAC data, empty PBKDF2 password
+
+### Changed
+
+- Android rewritten in Kotlin as a TurboModule (`BaseReactPackage`)
+- Android: BouncyCastle dependency removed; PBKDF2 implemented over JCA HMAC
+- Build: react-native-builder-bob, pnpm
+
+### Removed
+
+- `pbkdf2Sync`
+- Old architecture (bridge) support, React Native below 0.89, visionOS
+- Legacy `react-native link` support, `Aes.xcodeproj`, Swift Package Manager manifest
