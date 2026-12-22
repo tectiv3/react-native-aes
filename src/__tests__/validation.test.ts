@@ -1,0 +1,228 @@
+import { NativeModules } from 'react-native'
+import {
+    encrypt,
+    decrypt,
+    pbkdf2,
+    hmac256,
+    hmac512,
+    sha1,
+    sha256,
+    sha512,
+    randomKey,
+    encryptGcm,
+    decryptGcm,
+} from '../index'
+
+const native = NativeModules.Aes
+const KEY128 = '00'.repeat(16)
+const KEY192 = '00'.repeat(24)
+const KEY256 = '00'.repeat(32)
+const IV16 = '00'.repeat(16)
+const IV12 = '00'.repeat(12)
+
+beforeEach(() => {
+    jest.clearAllMocks()
+})
+
+describe('validation failures reject instead of throwing synchronously', () => {
+    it('returns a rejected promise', async () => {
+        let promise: Promise<string> | undefined
+        expect(() => {
+            promise = encrypt('data', 'zz', IV16, 'aes-256-cbc')
+        }).not.toThrow()
+        await expect(promise).rejects.toThrow('hex')
+    })
+})
+
+describe('encrypt / decrypt', () => {
+    it('accepts empty plaintext', async () => {
+        await expect(encrypt('', KEY256, IV16, 'aes-256-cbc')).resolves.toBe(
+            'H3iP5thsMXVJaX+/DAf6Qw=='
+        )
+        expect(native.encrypt).toHaveBeenCalledWith('', KEY256, IV16, 'aes-256-cbc', 'utf8')
+    })
+
+    it.each([
+        ['aes-128-cbc', KEY256],
+        ['aes-192-ctr', KEY128],
+        ['aes-256-cbc', KEY192],
+        ['aes-256-ctr', KEY128],
+    ] as const)('rejects %s with a key of the wrong size', async (algorithm, key) => {
+        await expect(encrypt('data', key, IV16, algorithm)).rejects.toThrow('key must be')
+        await expect(decrypt('AAAA', key, IV16, algorithm)).rejects.toThrow('key must be')
+        expect(native.encrypt).not.toHaveBeenCalled()
+        expect(native.decrypt).not.toHaveBeenCalled()
+    })
+
+    it.each(['', '00'.repeat(8), '00'.repeat(15), '00'.repeat(17)])('rejects IV %p', async iv => {
+        await expect(encrypt('data', KEY256, iv, 'aes-256-cbc')).rejects.toThrow(
+            'iv must be 16 bytes'
+        )
+    })
+
+    it.each(['abc', 'zz'.repeat(32), '0x' + '00'.repeat(31), ' ' + '00'.repeat(32)])(
+        'rejects non-hex or odd-length key %p',
+        async key => {
+            await expect(encrypt('data', key, IV16, 'aes-256-cbc')).rejects.toThrow(
+                'even-length hex'
+            )
+        }
+    )
+
+    it('accepts upper-case hex', async () => {
+        await expect(
+            encrypt('data', 'AB'.repeat(32), 'CD'.repeat(16), 'aes-256-cbc')
+        ).resolves.toEqual(expect.any(String))
+    })
+
+    it('rejects an unsupported algorithm', async () => {
+        await expect(encrypt('data', KEY256, IV16, 'aes-256-ecb' as never)).rejects.toThrow(
+            'Unsupported algorithm'
+        )
+        await expect(encrypt('data', KEY256, IV16, 'toString' as never)).rejects.toThrow(
+            'Unsupported algorithm'
+        )
+    })
+
+    it.each(['', 'AAAA', 'AAA=', 'AA==', 'AAAAAAA='])(
+        'passes base64 %p to native',
+        async ciphertext => {
+            await decrypt(ciphertext, KEY256, IV16, 'aes-256-ctr', 'base64')
+            expect(native.decrypt).toHaveBeenCalledWith(
+                ciphertext,
+                KEY256,
+                IV16,
+                'aes-256-ctr',
+                'base64'
+            )
+        }
+    )
+
+    it.each(['AAA', 'A===', 'AA AA', 'AAAA\n', 'AA-_', 'deadbeef!', '=AAA'])(
+        'rejects malformed base64 %p',
+        async ciphertext => {
+            await expect(decrypt(ciphertext, KEY256, IV16, 'aes-256-cbc')).rejects.toThrow('base64')
+            expect(native.decrypt).not.toHaveBeenCalled()
+        }
+    )
+
+    it('rejects non-string data', async () => {
+        await expect(encrypt(undefined as never, KEY256, IV16, 'aes-256-cbc')).rejects.toThrow(
+            TypeError
+        )
+    })
+
+    it.each(['hex', 'utf-8', 'UTF8', 'binary', null])('rejects encoding %p', async encoding => {
+        await expect(
+            encrypt('data', KEY256, IV16, 'aes-256-cbc', encoding as never)
+        ).rejects.toThrow('Unsupported encoding')
+        await expect(
+            decrypt('AAAA', KEY256, IV16, 'aes-256-cbc', encoding as never)
+        ).rejects.toThrow('Unsupported encoding')
+        expect(native.encrypt).not.toHaveBeenCalled()
+        expect(native.decrypt).not.toHaveBeenCalled()
+    })
+
+    it.each(['not base64', 'AAA', 'AA-_'])('rejects base64 data %p', async data => {
+        await expect(encrypt(data, KEY256, IV16, 'aes-256-cbc', 'base64')).rejects.toThrow(
+            'data must be standard base64'
+        )
+        expect(native.encrypt).not.toHaveBeenCalled()
+    })
+})
+
+describe('pbkdf2', () => {
+    it('accepts an empty password', async () => {
+        await expect(pbkdf2('', 'salt', 1, 256, 'sha256')).resolves.toMatch(/^[0-9a-f]{64}$/)
+    })
+
+    it('rejects an empty salt', async () => {
+        await expect(pbkdf2('pass', '', 1000, 256, 'sha256')).rejects.toThrow(
+            'salt must not be empty'
+        )
+    })
+
+    it.each([0, -1, 1.5, NaN, Infinity, 2 ** 31])('rejects cost %p', async cost => {
+        await expect(pbkdf2('pass', 'salt', cost, 256, 'sha256')).rejects.toThrow(RangeError)
+    })
+
+    it.each([64, 120, 8200, 257, 1.5])('rejects length %p', async length => {
+        await expect(pbkdf2('pass', 'salt', 1000, length, 'sha256')).rejects.toThrow(RangeError)
+    })
+
+    it.each([128, 136, 8192])('accepts length %p', async length => {
+        await expect(pbkdf2('pass', 'salt', 1, length, 'sha512')).resolves.toHaveLength(length / 4)
+    })
+
+    it('rejects an unsupported algorithm', async () => {
+        await expect(pbkdf2('pass', 'salt', 1000, 256, 'md5' as never)).rejects.toThrow(
+            'Unsupported algorithm'
+        )
+    })
+})
+
+describe('hmac', () => {
+    it('accepts empty data', async () => {
+        await expect(hmac256('', 'ab')).resolves.toHaveLength(64)
+        await expect(hmac512('', 'ab')).resolves.toHaveLength(128)
+    })
+
+    it('rejects an empty key', async () => {
+        await expect(hmac256('data', '')).rejects.toThrow('key must not be empty')
+        await expect(hmac512('data', '')).rejects.toThrow('key must not be empty')
+    })
+
+    it.each(['not-hex!', 'xyz', 'abc'])('rejects key %p', async key => {
+        await expect(hmac256('data', key)).rejects.toThrow('even-length hex')
+        await expect(hmac512('data', key)).rejects.toThrow('even-length hex')
+    })
+})
+
+describe('hashes', () => {
+    it('accept empty input', async () => {
+        await expect(sha1('')).resolves.toBe('da39a3ee5e6b4b0d3255bfef95601890afd80709')
+        await expect(sha256('')).resolves.toBe(
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+        )
+        await expect(sha512('')).resolves.toHaveLength(128)
+    })
+
+    it('reject non-string input', async () => {
+        await expect(sha256(null as never)).rejects.toThrow(TypeError)
+    })
+})
+
+describe('gcm', () => {
+    it.each([KEY128, KEY192, KEY256])('accepts key %p', async key => {
+        await expect(encryptGcm('data', key, IV12)).resolves.toEqual(expect.any(String))
+    })
+
+    it.each(['', '00'.repeat(8), '00'.repeat(20)])('rejects key %p', async key => {
+        await expect(encryptGcm('data', key, IV12)).rejects.toThrow('key must be 16, 24, 32 bytes')
+        await expect(decryptGcm('AAAA', key, IV12)).rejects.toThrow('key must be 16, 24, 32 bytes')
+    })
+
+    it.each(['aabb', '00'.repeat(16), ''])('rejects IV %p', async iv => {
+        await expect(encryptGcm('data', KEY256, iv)).rejects.toThrow('iv must be 12 bytes')
+        await expect(decryptGcm('AAAA', KEY256, iv)).rejects.toThrow('iv must be 12 bytes')
+    })
+
+    it('accepts empty plaintext', async () => {
+        const cipher = await encryptGcm('', KEY256, IV12)
+        await expect(decryptGcm(cipher, KEY256, IV12)).resolves.toBe('')
+    })
+
+    it('rejects malformed ciphertext', async () => {
+        await expect(decryptGcm('not base64', KEY256, IV12)).rejects.toThrow('base64')
+    })
+})
+
+describe('randomKey', () => {
+    it.each([0, -1, 1.5, 1025, NaN])('rejects length %p', async length => {
+        await expect(randomKey(length)).rejects.toThrow(RangeError)
+    })
+
+    it.each([1, 16, 1024])('accepts length %p', async length => {
+        await expect(randomKey(length)).resolves.toMatch(new RegExp(`^[0-9a-f]{${length * 2}}$`))
+    })
+})
