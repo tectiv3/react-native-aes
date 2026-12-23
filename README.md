@@ -5,6 +5,20 @@ AES encryption/decryption native module for React Native.
 Requires React Native 0.89 or newer (New Architecture), iOS 15.1, Android API 24. Older apps should use 3.x.
 Works in Expo development builds, not in Expo Go.
 
+## Guides
+
+Complete code for common uses, with what to store and what can go wrong ([overview](docs/README.md)):
+
+- [Password vault](docs/guides/password-vault.md)
+- [Device key](docs/guides/device-key.md)
+- [Backend: Node.js, WebCrypto, .NET, OpenSSL](docs/guides/backend.md)
+- [Files](docs/guides/files.md)
+- [Bytes and BLE](docs/guides/bytes-ble.md)
+- [Request signing](docs/guides/request-signing.md)
+- [Chat messages](docs/guides/chat-messages.md)
+- [Testing](docs/guides/testing.md)
+- [Migrating from v3](docs/guides/migrating-from-v3.md)
+
 ## Installation
 
 ```sh
@@ -210,46 +224,9 @@ take the same option.
 
 ## Decrypting on a server
 
-Ciphertext is plain AES with the key and IV you chose, so any AES library can decrypt it. Node.js:
-
-```javascript
-const crypto = require('crypto')
-
-// encrypt(text, key, iv, 'aes-256-cbc')
-const decipher = crypto.createDecipheriv(
-    'aes-256-cbc',
-    Buffer.from(key, 'hex'),
-    Buffer.from(iv, 'hex')
-)
-const text = decipher.update(cipher, 'base64', 'utf8') + decipher.final('utf8')
-
-// encryptGcm(text, key, iv, { aad }): the last 16 bytes are the tag
-const data = Buffer.from(cipher, 'base64')
-const gcm = crypto.createDecipheriv('aes-256-gcm', Buffer.from(key, 'hex'), Buffer.from(iv, 'hex'))
-gcm.setAAD(Buffer.from(aad, 'utf8'))
-gcm.setAuthTag(data.subarray(-16))
-const plain = Buffer.concat([gcm.update(data.subarray(0, -16)), gcm.final()]).toString('utf8')
-```
-
-For a password-based key, as in the quick start, derive the same bytes from the stored salt. `key` is then already a
-`Buffer`, so pass it to `createDecipheriv` as it is:
-
-```javascript
-const key = crypto.pbkdf2Sync(password, Buffer.from(salt, 'hex'), 220000, 32, 'sha512')
-```
-
-OpenSSL command line (CBC and CTR; `openssl enc` does not support GCM):
-
-```sh
-echo "$cipher" | openssl enc -d -aes-256-cbc -K "$key" -iv "$iv" -base64 -A
-```
-
-Elsewhere use the same parameters: AES-CBC with PKCS#7/PKCS#5 padding or AES-CTR without padding, the raw key and IV
-bytes decoded from hex, and the ciphertext decoded from base64. For GCM the input is ciphertext followed by a 16-byte
-tag. .NET `AesGcm` takes the tag as a separate argument, so split off the last 16 bytes.
-
-The passphrase mode of CryptoJS and `openssl enc` (output starting with `Salted__`) is not supported. Derive the key
-with PBKDF2 and pass it raw.
+Ciphertext is plain AES with the key and IV you chose, so any AES library can decrypt it. The output of `encryptGcm` is
+ciphertext followed by a 16-byte tag. The [backend guide](docs/guides/backend.md) has code for Node.js, WebCrypto, .NET
+and OpenSSL, in both directions.
 
 ## Testing with Jest
 
@@ -259,6 +236,8 @@ The package ships a mock that runs real crypto in Node, with the same validation
 jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest'))
 ```
 
+The [testing guide](docs/guides/testing.md) shows tests with it.
+
 ## Limits
 
 - **Whole messages only.** Data passes between JS and native code as one string, so there is no streaming or file
@@ -266,10 +245,8 @@ jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest
   round-trips 24 MB on both platforms (#35). Memory use while a call runs is several times the input size; on
   Android it is in the Java heap, and 24 MB came close to the 192 MB heap limit of the test emulator. On Android a
   call that runs out of memory rejects with `out_of_memory`; iOS ends the app instead.
-- **For large data, split it yourself** and encrypt each chunk with GCM. Use a new IV per chunk and one random message
-  id (`randomKey(16)`), and set `aad` to `${messageId}:${index}:${total}` on every chunk. Without the id, chunks from
-  two messages with the same key can be swapped unnoticed. Keep the expected id and total somewhere an attacker can't
-  change, or a whole message can be replaced.
+- **For large data, split it yourself** and encrypt each chunk with GCM. Chunks must be bound to each other, or they
+  can be swapped unnoticed: follow the recipe in the [files guide](docs/guides/files.md#large-files).
 - **The native module is a TurboModule**, which calls native code through JSI; there is no bridge serialization.
 - **App Store export compliance:** the iOS code uses Apple's CommonCrypto and CryptoKit and ships no cryptography of
   its own. Whether your app is exempt from export documentation depends on what your app uses encryption for; see
@@ -286,54 +263,11 @@ jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest
 
 ## Migrating from v3
 
-- **Minimum RN 0.89 (New Architecture only)**, iOS 15.1, Android API 24; visionOS is no longer supported
-- **Validation is strict and identical on iOS and Android.** v3 accepted, and handled differently per platform:
-  null/empty IVs, keys longer than the algorithm needs, odd-length or non-hex strings, base64 with whitespace or
-  without padding, and upper-case algorithm names. v4 rejects all of these.
-- **`pbkdf2Sync` removed** — use the async `pbkdf2`
-- **`decrypt` rejects invalid UTF-8** instead of returning replacement characters (Android) or failing silently
-- **`randomUuid` is lowercase** on both platforms (v3 iOS returned upper case)
-- **Empty inputs are allowed** where they are well defined (empty plaintext, empty hash/HMAC data, empty password or
-  salt)
-- **Import from the package.** `NativeModules.Aes` has different arguments in v4 and skips validation.
-
-### CTR ciphertext from v3
-
-v4 CTR output is unpadded base64 on both platforms. v3 produced a different format on each platform:
-
-- **v3 iOS** returned hex. Convert it before decrypting with v4:
-  `btoa(hex.replace(/../g, h => String.fromCharCode(parseInt(h, 16))))`. (v3 iOS also stopped carrying the counter at
-  64 bits; this only matters if the IV's low 64 bits were within a few blocks of `ffffffffffffffff`, which random IVs
-  essentially never are.)
-- **v3 Android** returned base64 of PKCS#7-padded output. v4 decrypts it to the plaintext followed by 1–16 padding
-  characters. Strip them after decrypting:
-
-```typescript
-const stripV3AndroidCtrPadding = (text: string) => {
-    const n = text.charCodeAt(text.length - 1)
-    const padded =
-        n >= 1 &&
-        n <= 16 &&
-        n <= text.length &&
-        [...text.slice(-n)].every(c => c.charCodeAt(0) === n)
-    return padded ? text.slice(0, -n) : text
-}
-```
-
-### Other v3 inputs that v4 rejects
-
-Data encrypted by v3 with these inputs can still be decrypted by passing what v3 actually used:
-
-| v3 input                                                                     | What v3 used                                         | Pass to v4                                                          |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
-| `null` IV (both platforms) or `''` IV (iOS)                                  | 16 zero bytes                                        | `'00'.repeat(16)`                                                   |
-| IV longer than 16 bytes (iOS)                                                | its first 16 bytes                                   | `iv.slice(0, 32)`                                                   |
-| Key longer than the algorithm's size (iOS), e.g. 32 bytes with `aes-128-cbc` | its first 16/24 bytes                                | `key.slice(0, 32)` or `key.slice(0, 48)`                            |
-| Key longer or shorter than the algorithm's size (Android)                    | the whole key, so the key size chose AES-128/192/256 | the algorithm that matches the key, e.g. `aes-128-cbc` for 16 bytes |
-| Upper-case algorithm name (Android)                                          | the named mode; the key size chose AES-128/192/256   | the lower-case name that matches the key                            |
-| Upper-case algorithm name (iOS), including `AES-128-CBC` and `AES-256-CTR`   | `aes-256-cbc` with the first 32 key bytes            | `aes-256-cbc` and `key.slice(0, 64)`                                |
-
-Re-encrypt migrated data with v4 so that it does not depend on the platform it was created on.
+- Requires React Native 0.89 (New Architecture), iOS 15.1 and Android API 24.
+- Inputs are validated strictly: some that v3 accepted, such as a null IV or a key of the wrong size, now reject.
+- CTR output changed: v3 wrote hex on iOS and padded base64 on Android.
+- `pbkdf2Sync` is gone, `randomUuid` is lowercase, and `NativeModules.Aes` must not be used directly.
+- The [migration guide](docs/guides/migrating-from-v3.md) shows how to read data that v3 wrote.
 
 ## License
 

@@ -12,8 +12,8 @@
     - algorithm names are lower case only; unknown names reject
     - PBKDF2: `cost` integer ≥ 1, `length` a multiple of 8 between 128 and 8192 bits
     - `randomKey`: 1 to 1024 bytes
-- CTR output is unpadded base64 on both platforms (v3: hex on iOS, PKCS#7-padded base64 on Android). See the README
-  for decrypting v3 CTR data.
+- CTR output is unpadded base64 on both platforms (v3: hex on iOS, PKCS#7-padded base64 on Android). See the
+  [migration guide](docs/guides/migrating-from-v3.md) for decrypting v3 CTR data.
 - Text with an unpaired surrogate or a leading U+FEFF rejects, because React Native would change it on iOS
 - `decrypt`/`decryptGcm` reject if the plaintext is not valid UTF-8
 - `randomUuid` returns lower case on iOS (as on Android)
@@ -33,7 +33,7 @@
 - Android: invalid UTF-8/UTF-16 no longer turns into replacement characters
 - Android: a call that runs out of memory rejects with `out_of_memory` instead of crashing the app
 - Large inputs (tested with 24 MB) no longer fail with "Malformed calls from JS" (#35)
-- All 3.3.1 fixes (key/IV length checks, PBKDF2 parameter and status checks, no empty-string results on failure)
+- iOS: all 3.3.1 fixes (key/IV length checks, PBKDF2 parameter and status checks, no empty-string results on failure)
 
 ### Added
 
@@ -45,7 +45,9 @@
 - `keyEncoding` on `hmac256` and `hmac512`, so a secret that is an ordinary string can be used as the key (#47)
 - Jest mock with real crypto: `jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest'))`
   (#42)
-- README: decrypting on a server (Node.js, OpenSSL), jest, limits, export compliance
+- README: jest, limits, export compliance
+- Scenario guides in `docs/`: password vault, device key, server code for Node.js, WebCrypto, .NET and OpenSSL,
+  files, BLE, request signing, chat messages, testing and migrating from v3
 - TypeScript source with codegen spec; named exports
 - Empty inputs where well defined: empty plaintext, empty hash/HMAC data, empty PBKDF2 password
 

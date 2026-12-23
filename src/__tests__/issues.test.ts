@@ -32,7 +32,7 @@ describe('#47: key passed as base64 or text instead of hex', () => {
 })
 
 describe('#48 #51 #54 #62: decrypting on a server', () => {
-    // The README shows these Node snippets; Node uses OpenSSL, whose PKCS#7 padding is what Java calls PKCS5Padding.
+    // guides.test.ts runs the backend guide's code; Node uses OpenSSL, whose PKCS#7 padding is what Java calls PKCS5Padding.
     it('Node decrypts AES-CBC output', async () => {
         const key = await randomKey(32)
         const iv = await randomKey(16)
