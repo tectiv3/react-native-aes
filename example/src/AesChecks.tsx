@@ -19,7 +19,8 @@ import vectors from '../../test/vectors/vectors.json';
 
 // Runs every check in test/vectors/vectors.json twice: through the validated JS API and straight against the
 // native module (bypassing JS validation), so both layers are held to the same expectations on device. Then
-// round-trips a few multi-megabyte inputs through each layer and checks how calls are scheduled.
+// round-trips a few multi-megabyte inputs through each layer and checks what only a device can show: how calls are
+// scheduled, which text the public API refuses, and that the conversions the guides rely on work in Hermes.
 
 type Expectation = { resolve: string } | { reject: true } | { match: string };
 type Check = {
@@ -36,6 +37,10 @@ type Outcome =
 type Verdict = { pass: boolean; detail: string };
 type Result = { check: Check; js: Verdict; native: Verdict };
 type Callable = Record<string, (...args: unknown[]) => Promise<unknown>>;
+
+// Hermes has these, but React Native's type definitions don't declare them.
+declare const atob: (data: string) => string;
+declare const btoa: (data: string) => string;
 
 const TIMEOUT_MS = 60000;
 const checks = (vectors as { checks: Check[] }).checks;
@@ -58,6 +63,9 @@ async function withTimeout<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
+const errorMessage = (e: unknown) =>
+  e instanceof Error ? e.message : String(e);
+
 async function invoke(
   target: Callable | null,
   check: Check,
@@ -75,7 +83,7 @@ async function invoke(
     return {
       kind: 'reject',
       code: typeof code === 'string' ? code : undefined,
-      message: e instanceof Error ? e.message : String(e),
+      message: errorMessage(e),
     };
   }
 }
@@ -197,38 +205,85 @@ async function pbkdf2Time(): Promise<Verdict> {
   return { pass: true, detail: `${Date.now() - started} ms` };
 }
 
-const orderCases: {
+async function sha256Rejects(text: string): Promise<Verdict> {
+  try {
+    const value = await Aes.sha256(text);
+    return { pass: false, detail: `resolved ${value}` };
+  } catch (e) {
+    return { pass: true, detail: errorMessage(e) };
+  }
+}
+
+// The recipe in docs/guides/migrating-from-v3.md, run here because Hermes provides its own btoa.
+async function hexToBase64(): Promise<Verdict> {
+  const hex = 'fb00ff';
+  const base64 = btoa(
+    hex.replace(/../g, h => String.fromCharCode(parseInt(h, 16))),
+  );
+  return { pass: base64 === '+wD/', detail: base64 };
+}
+
+// The guides split and join IVs and tags with atob, which must give one char per byte.
+async function base64ToBytes(): Promise<Verdict> {
+  const bytes = Array.from(atob('AH+A/w=='), c => c.charCodeAt(0)).join();
+  return { pass: bytes === '0,127,128,255', detail: bytes };
+}
+
+const deviceCases: {
+  group: string;
   name: string;
   call: string;
   run: () => Promise<Verdict>;
-  informational?: boolean;
 }[] = [
   {
+    group: 'order',
     name: 'results in call order',
     call: 'encryptGcm',
     run: resultsArriveInCallOrder,
   },
   {
+    group: 'order',
     name: 'pbkdf2 does not block',
     call: 'encrypt',
     run: pbkdf2DoesNotBlock,
   },
   {
+    group: 'order',
     name: 'pbkdf2 220k sha512 time',
     call: 'pbkdf2',
     run: pbkdf2Time,
-    informational: true,
+  },
+  {
+    group: 'text',
+    name: 'sha256 leading U+FEFF',
+    call: 'sha256',
+    run: () => sha256Rejects('\uFEFFtext'),
+  },
+  {
+    group: 'text',
+    name: 'sha256 lone surrogate',
+    call: 'sha256',
+    run: () => sha256Rejects('text\uD83D'),
+  },
+  {
+    group: 'guide',
+    name: 'hex to base64 with btoa',
+    call: 'btoa',
+    run: hexToBase64,
+  },
+  {
+    group: 'guide',
+    name: 'base64 to bytes with atob',
+    call: 'atob',
+    run: base64ToBytes,
   },
 ];
 
-async function orderCheck(c: (typeof orderCases)[number]): Promise<Verdict> {
+async function deviceCheck(c: (typeof deviceCases)[number]): Promise<Verdict> {
   try {
     return await withTimeout(c.run);
   } catch (e) {
-    return {
-      pass: c.informational === true,
-      detail: e instanceof Error ? e.message : String(e),
-    };
+    return { pass: false, detail: errorMessage(e) };
   }
 }
 
@@ -334,11 +389,11 @@ function Screen() {
           native: await roundTrip(nativeModule, c, false),
         });
       }
-      for (const c of orderCases) {
-        const verdict = await orderCheck(c);
+      for (const c of deviceCases) {
+        const verdict = await deviceCheck(c);
         out.push({
           check: {
-            group: 'order',
+            group: c.group,
             name: c.name,
             call: c.call,
             args: [],

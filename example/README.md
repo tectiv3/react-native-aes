@@ -16,5 +16,5 @@ pnpm ios
 pnpm android
 ```
 
-The app also logs one line, `AESEXAMPLE {"total":105,"failed":[]}`, which can be read from the device log
-(`adb logcat`, `xcrun simctl spawn booted log stream`).
+The app also logs one line, `AESEXAMPLE {"total":132,"failed":[]}`, which can be read from the device log
+(`adb logcat`, `xcrun simctl spawn booted log stream --level debug`).
