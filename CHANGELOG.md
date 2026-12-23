@@ -10,10 +10,11 @@
     - key length must match the algorithm (16/24/32 bytes); CBC/CTR IV must be 16 bytes, GCM IV 12 bytes
     - hex must be even-length `[0-9a-fA-F]`; base64 must be standard, padded, without whitespace
     - algorithm names are lower case only; unknown names reject
-    - PBKDF2: `cost` integer ≥ 1, `length` a multiple of 8 between 128 and 8192 bits, non-empty salt
+    - PBKDF2: `cost` integer ≥ 1, `length` a multiple of 8 between 128 and 8192 bits
     - `randomKey`: 1 to 1024 bytes
 - CTR output is unpadded base64 on both platforms (v3: hex on iOS, PKCS#7-padded base64 on Android). See the README
   for decrypting v3 CTR data.
+- Text with an unpaired surrogate or a leading U+FEFF rejects, because React Native would change it on iOS
 - `decrypt`/`decryptGcm` reject if the plaintext is not valid UTF-8
 - `randomUuid` returns lower case on iOS (as on Android)
 - `pbkdf2Sync` removed
@@ -30,15 +31,18 @@
 - iOS/Android: empty CBC ciphertext rejects instead of decrypting to an empty string
 - Android: base64 decoding no longer skips invalid characters
 - Android: invalid UTF-8/UTF-16 no longer turns into replacement characters
-- Android: long-running calls (PBKDF2) run on a dedicated executor instead of the shared native-modules thread
+- Android: a call that runs out of memory rejects with `out_of_memory` instead of crashing the app
 - Large inputs (tested with 24 MB) no longer fail with "Malformed calls from JS" (#35)
 - All 3.3.1 fixes (key/IV length checks, PBKDF2 parameter and status checks, no empty-string results on failure)
 
 ### Added
 
 - AES-GCM authenticated encryption (`encryptGcm`, `decryptGcm`), 128-bit tag
-- `encoding` argument (`'utf8'` or `'base64'`) on `encrypt`, `decrypt`, `encryptGcm` and `decryptGcm` for binary
-  plaintext (#65, #77)
+- Trailing options objects: `{ encoding }` (`'utf8'` or `'base64'`) on `encrypt` and `decrypt`, and
+  `{ aad, encoding }` on `encryptGcm` and `decryptGcm`, for binary plaintext (#65, #77)
+- Binary input as hex or base64: `saltEncoding` on `pbkdf2`, `encoding` on `hmac256`, `hmac512`, `sha1`, `sha256` and
+  `sha512`
+- `keyEncoding` on `hmac256` and `hmac512`, so a secret that is an ordinary string can be used as the key (#47)
 - Jest mock with real crypto: `jest.mock('react-native-aes-crypto', () => require('react-native-aes-crypto/jest'))`
   (#42)
 - README: decrypting on a server (Node.js, OpenSSL), jest, limits, export compliance
@@ -49,6 +53,8 @@
 
 - Android rewritten in Kotlin as a TurboModule (`BaseReactPackage`)
 - Android: BouncyCastle dependency removed; PBKDF2 implemented over JCA HMAC
+- iOS/Android: calls run on the module's own serial queues instead of the thread React Native shares between modules,
+  one for PBKDF2 and one for everything else
 - Build: react-native-builder-bob, pnpm
 
 ### Removed

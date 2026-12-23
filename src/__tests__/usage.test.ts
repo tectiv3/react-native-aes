@@ -3,7 +3,6 @@ import Aes, {
     encrypt,
     decrypt,
     pbkdf2,
-    hmac256,
     encryptGcm,
     decryptGcm,
     randomKey,
@@ -17,23 +16,30 @@ beforeEach(() => {
 })
 
 describe('README example', () => {
-    it('derives separate keys, encrypts, authenticates and decrypts', async () => {
-        const derived = await pbkdf2(
-            'correct horse battery staple',
-            'per-user-salt',
-            1000,
-            512,
-            'sha512'
-        )
-        const encKey = derived.slice(0, 64)
-        const macKey = derived.slice(64)
+    // The README's quick start, with a low PBKDF2 cost.
+    const deriveKey = (password: string, salt: string) =>
+        pbkdf2(password, salt, 1000, 256, 'sha512', { saltEncoding: 'hex' })
 
-        const iv = await randomKey(16)
-        const cipher = await encrypt('Hello, World!', encKey, iv, 'aes-256-cbc')
-        const mac = await hmac256(iv + cipher, macKey)
+    const seal = async (text: string, password: string) => {
+        const salt = await randomKey(16)
+        const iv = await randomKey(12)
+        const cipher = await encryptGcm(text, await deriveKey(password, salt), iv)
+        return { salt, iv, cipher }
+    }
 
-        expect(await hmac256(iv + cipher, macKey)).toBe(mac)
-        await expect(decrypt(cipher, encKey, iv, 'aes-256-cbc')).resolves.toBe('Hello, World!')
+    const open = async (sealed: { salt: string; iv: string; cipher: string }, password: string) =>
+        decryptGcm(sealed.cipher, await deriveKey(password, sealed.salt), sealed.iv)
+
+    it('opens what it sealed', async () => {
+        const sealed = await seal('Hello, World!', 'correct horse battery staple')
+        await expect(open(sealed, 'correct horse battery staple')).resolves.toBe('Hello, World!')
+    })
+
+    it('rejects a wrong password', async () => {
+        const sealed = await seal('Hello, World!', 'correct horse battery staple')
+        await expect(open(sealed, 'Tr0ub4dor&3')).rejects.toMatchObject({
+            code: 'decrypt_gcm_fail',
+        })
     })
 
     it('round-trips binary data as base64', async () => {

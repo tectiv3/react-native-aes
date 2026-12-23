@@ -1,8 +1,8 @@
-import { createDecipheriv } from 'crypto'
+import { createDecipheriv, pbkdf2Sync } from 'crypto'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { TurboModuleRegistry } from 'react-native'
-import { decryptGcm, encrypt, encryptGcm, randomKey } from '../index'
+import { decryptGcm, encrypt, encryptGcm, pbkdf2, randomKey } from '../index'
 
 // Regressions for GitHub issues that are not about crypto output; those are in test/vectors (names end in "(#NN)").
 
@@ -59,6 +59,21 @@ describe('#48 #51 #54 #62: decrypting on a server', () => {
             Buffer.from(iv, 'hex')
         )
         decipher.setAAD(Buffer.from('user-42', 'utf8'))
+        decipher.setAuthTag(data.subarray(-16))
+        const plain = Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()])
+        expect(plain.toString('utf8')).toBe('Hello, server ✓')
+    })
+
+    it('Node opens what the quick start sealed with a password', async () => {
+        const password = 'correct horse ✓'
+        const salt = await randomKey(16)
+        const iv = await randomKey(12)
+        const appKey = await pbkdf2(password, salt, 220000, 256, 'sha512', { saltEncoding: 'hex' })
+        const cipher = await encryptGcm('Hello, server ✓', appKey, iv)
+
+        const key = pbkdf2Sync(password, Buffer.from(salt, 'hex'), 220000, 32, 'sha512')
+        const data = Buffer.from(cipher, 'base64')
+        const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'hex'))
         decipher.setAuthTag(data.subarray(-16))
         const plain = Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()])
         expect(plain.toString('utf8')).toBe('Hello, server ✓')
