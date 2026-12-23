@@ -51,6 +51,8 @@ const ENCODINGS: readonly Encoding[] = ['utf8', 'base64']
 
 const HEX_RE = /^(?:[0-9a-fA-F]{2})*$/
 const BASE64_RE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/
+// No lookbehind and no "u" flag: this runs over multi-megabyte strings in Hermes.
+const LONE_SURROGATE_RE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/
 
 function native(): Spec {
     if (!NativeAes) throw new Error(LINKING_ERROR)
@@ -59,6 +61,17 @@ function native(): Spec {
 
 function assertString(name: string, value: unknown): asserts value is string {
     if (typeof value !== 'string') throw new TypeError(`${name} must be a string`)
+}
+
+// React Native on iOS drops a leading U+FEFF and replaces unpaired surrogates before native code sees the string.
+function assertText(name: string, value: unknown): asserts value is string {
+    assertString(name, value)
+    if (value.charCodeAt(0) === 0xfeff) {
+        throw new Error(`${name} must not start with a byte order mark (U+FEFF); remove it first`)
+    }
+    if (LONE_SURROGATE_RE.test(value)) {
+        throw new Error(`${name} contains an unpaired surrogate, e.g. an emoji cut in half`)
+    }
 }
 
 function assertOptions(value: unknown): asserts value is object {
@@ -101,7 +114,7 @@ function assertInteger(
 function assertPlaintext(data: unknown, encoding: unknown): asserts data is string {
     assertEncoding(encoding)
     if (encoding === 'base64') assertBase64('data', data)
-    else assertString('data', data)
+    else assertText('data', data)
 }
 
 function assertEncoding(value: unknown): asserts value is Encoding {
@@ -167,8 +180,8 @@ export async function pbkdf2(
     length: number,
     algorithm: PbkdfAlgorithm
 ): Promise<string> {
-    assertString('password', password)
-    assertString('salt', salt)
+    assertText('password', password)
+    assertText('salt', salt)
     if (salt.length === 0) throw new Error('salt must not be empty')
     assertInteger('cost', cost, 1, PBKDF2_MAX_COST)
     assertInteger('length', length, PBKDF2_MIN_BITS, PBKDF2_MAX_BITS)
@@ -183,7 +196,7 @@ export async function pbkdf2(
 
 /** HMAC-SHA256 of UTF-8 `data` with a hex key. Returns hex. */
 export async function hmac256(data: string, key: string): Promise<string> {
-    assertString('data', data)
+    assertText('data', data)
     assertHex('key', key)
     if (key.length === 0) throw new Error('key must not be empty')
     return native().hmac256(data, key)
@@ -191,7 +204,7 @@ export async function hmac256(data: string, key: string): Promise<string> {
 
 /** HMAC-SHA512 of UTF-8 `data` with a hex key. Returns hex. */
 export async function hmac512(data: string, key: string): Promise<string> {
-    assertString('data', data)
+    assertText('data', data)
     assertHex('key', key)
     if (key.length === 0) throw new Error('key must not be empty')
     return native().hmac512(data, key)
@@ -199,17 +212,17 @@ export async function hmac512(data: string, key: string): Promise<string> {
 
 /** @deprecated SHA-1 is broken for collision resistance. Use sha256 or sha512. */
 export async function sha1(text: string): Promise<string> {
-    assertString('text', text)
+    assertText('text', text)
     return native().sha1(text)
 }
 
 export async function sha256(text: string): Promise<string> {
-    assertString('text', text)
+    assertText('text', text)
     return native().sha256(text)
 }
 
 export async function sha512(text: string): Promise<string> {
-    assertString('text', text)
+    assertText('text', text)
     return native().sha512(text)
 }
 
@@ -230,7 +243,7 @@ export async function encryptGcm(
     assertPlaintext(data, encoding)
     assertHex('key', key, GCM_KEY_BYTES)
     assertHex('iv', iv, [GCM_IV_BYTES])
-    assertString('aad', aad)
+    assertText('aad', aad)
     return native().encryptGcm(data, key, iv, aad, encoding)
 }
 
@@ -249,7 +262,7 @@ export async function decryptGcm(
     assertBase64('ciphertext', ciphertext)
     assertHex('key', key, GCM_KEY_BYTES)
     assertHex('iv', iv, [GCM_IV_BYTES])
-    assertString('aad', aad)
+    assertText('aad', aad)
     assertEncoding(encoding)
     return native().decryptGcm(ciphertext, key, iv, aad, encoding)
 }

@@ -247,3 +247,33 @@ describe('options', () => {
         expect(native.encryptGcm).toHaveBeenCalledWith('AAAA', KEY256, IV12, 'header', 'base64')
     })
 })
+
+describe('text that React Native would change on iOS', () => {
+    const calls: [string, (text: string) => Promise<string>][] = [
+        ['encrypt data', t => encrypt(t, KEY256, IV16, 'aes-256-cbc')],
+        ['encryptGcm data', t => encryptGcm(t, KEY256, IV12)],
+        ['encryptGcm aad', t => encryptGcm('x', KEY256, IV12, { aad: t })],
+        ['decryptGcm aad', t => decryptGcm('A'.repeat(24), KEY256, IV12, { aad: t })],
+        ['pbkdf2 password', t => pbkdf2(t, 'salt', 1, 256, 'sha256')],
+        ['pbkdf2 salt', t => pbkdf2('pass', t, 1, 256, 'sha256')],
+        ['hmac256 data', t => hmac256(t, 'ab')],
+        ['hmac512 data', t => hmac512(t, 'ab')],
+        ['sha1', sha1],
+        ['sha256', sha256],
+        ['sha512', sha512],
+    ]
+
+    it.each(calls)('%s rejects unpaired surrogates', async (_, call) => {
+        for (const text of ['a\ud83d', '\ude00a', '\ud83d\ud83d\ude00']) {
+            await expect(call(text)).rejects.toThrow('unpaired surrogate')
+        }
+    })
+
+    it.each(calls)('%s rejects a leading byte order mark', async (_, call) => {
+        await expect(call('\ufeffa')).rejects.toThrow('byte order mark')
+    })
+
+    it('accepts emoji and a byte order mark that is not first', async () => {
+        await expect(sha256('🙂🙂 a\ufeffb')).resolves.toHaveLength(64)
+    })
+})
