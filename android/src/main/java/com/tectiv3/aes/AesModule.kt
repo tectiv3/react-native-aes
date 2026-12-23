@@ -23,22 +23,28 @@ class AesModule(reactContext: ReactApplicationContext) : NativeAesSpec(reactCont
         )
     }
 
-    // PBKDF2 with a high cost runs for seconds; keeping it off the shared native-modules thread avoids stalling other modules.
-    private val executor: ExecutorService = Executors.newCachedThreadPool { runnable ->
-        Thread(runnable, "react-native-aes").apply { isDaemon = true }
-    }
+    // Serial, so results arrive in call order. PBKDF2 can run for seconds and must not hold up other calls.
+    private val dataExecutor = serialExecutor("aes-data")
+    private val pbkdf2Executor = serialExecutor("aes-pbkdf2")
+
+    private fun serialExecutor(name: String): ExecutorService =
+        Executors.newSingleThreadExecutor { Thread(it, name).apply { isDaemon = true } }
 
     override fun invalidate() {
-        executor.shutdown()
+        dataExecutor.shutdown()
+        pbkdf2Executor.shutdown()
         super.invalidate()
     }
 
     // Rejects with the same code and message as iOS (Aes.mm); the specific cause stays attached for native logs.
     // Throwable, not Exception: an OutOfMemoryError on large input must reject, not kill the thread and the app.
-    private fun execute(promise: Promise, code: String, block: () -> String) {
+    private fun execute(promise: Promise, code: String, executor: ExecutorService = dataExecutor, block: () -> String) {
         executor.execute {
             try {
                 promise.resolve(block())
+            } catch (e: OutOfMemoryError) {
+                // Its own code, so apps don't report a large file as a wrong password.
+                promise.reject("out_of_memory", "Not enough memory for an input of this size", e)
             } catch (e: Throwable) {
                 promise.reject(code, ERROR_MESSAGES[code] ?: code, e)
             }
@@ -59,7 +65,7 @@ class AesModule(reactContext: ReactApplicationContext) : NativeAesSpec(reactCont
         length: Double,
         algorithm: String,
         promise: Promise,
-    ) = execute(promise, "keygen_fail") {
+    ) = execute(promise, "keygen_fail", pbkdf2Executor) {
         AesCrypto.pbkdf2(password, salt, saltEncoding, toInt(cost, "cost"), toInt(length, "length"), algorithm)
     }
 

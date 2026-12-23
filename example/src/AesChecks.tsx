@@ -19,7 +19,7 @@ import vectors from '../../test/vectors/vectors.json';
 
 // Runs every check in test/vectors/vectors.json twice: through the validated JS API and straight against the
 // native module (bypassing JS validation), so both layers are held to the same expectations on device. Then
-// round-trips a few multi-megabyte inputs through each layer.
+// round-trips a few multi-megabyte inputs through each layer and checks how calls are scheduled.
 
 type Expectation = { resolve: string } | { reject: true } | { match: string };
 type Check = {
@@ -43,11 +43,7 @@ const nativeModule = TurboModuleRegistry.get(
   'Aes',
 ) as unknown as Callable | null;
 
-async function invoke(
-  target: Callable | null,
-  check: Check,
-  api: boolean,
-): Promise<Outcome> {
+async function withTimeout<T>(work: () => Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
@@ -56,14 +52,23 @@ async function invoke(
     );
   });
   try {
+    return await Promise.race([Promise.resolve().then(work), timeout]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+async function invoke(
+  target: Callable | null,
+  check: Check,
+  api: boolean,
+): Promise<Outcome> {
+  try {
     if (!target) throw new Error('native module not found');
     const fn = target[check.call];
     if (!fn) throw new Error(`no function ${check.call}`);
     const args = api ? toApiArgs(check.call, check.args) : check.args;
-    const value = await Promise.race([
-      Promise.resolve().then(() => fn(...args)),
-      timeout,
-    ]);
+    const value = await withTimeout(() => fn(...args));
     return { kind: 'resolve', value };
   } catch (e) {
     const code = (e as { code?: unknown })?.code;
@@ -72,8 +77,6 @@ async function invoke(
       code: typeof code === 'string' ? code : undefined,
       message: e instanceof Error ? e.message : String(e),
     };
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
   }
 }
 
@@ -150,6 +153,83 @@ async function roundTrip(
     pass,
     detail: pass ? `${Date.now() - started} ms` : 'round trip changed the data',
   };
+}
+
+// Scheduling happens in native code, so jest can't observe it.
+async function resultsArriveInCallOrder(): Promise<Verdict> {
+  const big = 'a'.repeat(100 * 1024);
+  const resolved: number[] = [];
+  await Promise.all(
+    Array.from({ length: 200 }, async (_, i) => {
+      await Aes.encryptGcm(i % 2 ? big : 'a', KEY, GCM_IV);
+      resolved.push(i);
+    }),
+  );
+  const misplaced = resolved.findIndex((call, position) => call !== position);
+  return {
+    pass: misplaced === -1,
+    detail:
+      misplaced === -1
+        ? `${resolved.length} in order`
+        : `call ${resolved[misplaced]} resolved at position ${misplaced}`,
+  };
+}
+
+async function pbkdf2DoesNotBlock(): Promise<Verdict> {
+  const settled: string[] = [];
+  await Promise.all([
+    Aes.pbkdf2('p', 's', 2_000_000, 256, 'sha512').then(() =>
+      settled.push('pbkdf2'),
+    ),
+    Aes.encrypt('data', KEY, IV, 'aes-256-cbc').then(() =>
+      settled.push('encrypt'),
+    ),
+  ]);
+  return {
+    pass: settled[0] === 'encrypt',
+    detail: `${settled[0]} settled first`,
+  };
+}
+
+async function pbkdf2Time(): Promise<Verdict> {
+  const started = Date.now();
+  await Aes.pbkdf2('p', 's', 220_000, 256, 'sha512');
+  return { pass: true, detail: `${Date.now() - started} ms` };
+}
+
+const orderCases: {
+  name: string;
+  call: string;
+  run: () => Promise<Verdict>;
+  informational?: boolean;
+}[] = [
+  {
+    name: 'results in call order',
+    call: 'encryptGcm',
+    run: resultsArriveInCallOrder,
+  },
+  {
+    name: 'pbkdf2 does not block',
+    call: 'encrypt',
+    run: pbkdf2DoesNotBlock,
+  },
+  {
+    name: 'pbkdf2 220k sha512 time',
+    call: 'pbkdf2',
+    run: pbkdf2Time,
+    informational: true,
+  },
+];
+
+async function orderCheck(c: (typeof orderCases)[number]): Promise<Verdict> {
+  try {
+    return await withTimeout(c.run);
+  } catch (e) {
+    return {
+      pass: c.informational === true,
+      detail: e instanceof Error ? e.message : String(e),
+    };
+  }
 }
 
 const short = (v: unknown) => {
@@ -252,6 +332,20 @@ function Screen() {
           },
           js: await roundTrip(Aes as unknown as Callable, c, true),
           native: await roundTrip(nativeModule, c, false),
+        });
+      }
+      for (const c of orderCases) {
+        const verdict = await orderCheck(c);
+        out.push({
+          check: {
+            group: 'order',
+            name: c.name,
+            call: c.call,
+            args: [],
+            expect: { reject: true },
+          },
+          js: verdict,
+          native: verdict,
         });
       }
       setResults(out);

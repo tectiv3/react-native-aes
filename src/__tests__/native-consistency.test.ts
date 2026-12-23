@@ -95,3 +95,12 @@ describe('limits', () => {
         expect(number(aesCryptM, /kPbkdf2MaxCost = (\d+)/)).toBe(max)
     })
 })
+
+describe('threading', () => {
+    it('uses serial queues, with a separate one for PBKDF2', () => {
+        expect(aesModuleKt).not.toContain('newCachedThreadPool')
+        expect(aesModuleKt).toMatch(/"keygen_fail", pbkdf2Executor/)
+        expect(aesMm).toMatch(/run\(_pbkdf2Queue, @"keygen_fail"/)
+        expect(aesMm.match(/DISPATCH_QUEUE_SERIAL_WITH_AUTORELEASE_POOL/g)).toHaveLength(2)
+    })
+})
