@@ -1619,14 +1619,18 @@
    "name": "base64url alphabet",
    "call": "decrypt",
    "args": [
-    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "e_AGuFJ7cA-PafN1Z337MQ==",
     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
     "404142434445464748494a4b4c4d4e4f",
     "aes-256-cbc",
     "utf8"
    ],
    "expect": {
-    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
    }
   },
   {

@@ -190,8 +190,10 @@ ct = b64(cbc_raw(K32, IV, MSG.encode()))
 add("strict", "base64 with newline", "decrypt", [ct[:20] + "\n" + ct[20:], K32, IV, "aes-256-cbc"], REJECT)
 add("strict", "base64 without padding", "decrypt", [ct.rstrip("="), K32, IV, "aes-256-cbc"], REJECT)
 add("strict", "base64 invalid chars", "decrypt", ["!!!!", K32, IV, "aes-256-cbc"], REJECT)
-add("strict", "base64url alphabet", "decrypt", [ct.replace("+", "-").replace("/", "_"), K32, IV, "aes-256-cbc"],
-    REJECT if ("+" in ct or "/" in ct) else ok(MSG))
+ct_plus_slash = b64(cbc_raw(K32, IV, b"base64url 6"))
+assert "+" in ct_plus_slash and "/" in ct_plus_slash
+add("strict", "base64url alphabet", "decrypt",
+    [ct_plus_slash.replace("+", "-").replace("/", "_"), K32, IV, "aes-256-cbc"], REJECT)
 
 # --- Binary plaintext as base64 (#65 #77)
 JPEG = bytes.fromhex("ffd8ffe000104a46494600010100000100010000ffdb004300") + bytes(range(256))
