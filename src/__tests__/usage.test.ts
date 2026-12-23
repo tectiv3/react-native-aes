@@ -40,8 +40,10 @@ describe('README example', () => {
         const key = await randomKey(32)
         const iv = await randomKey(12)
         const bytes = Buffer.from(await randomKey(1024), 'hex').toString('base64')
-        const cipher = await encryptGcm(bytes, key, iv, 'file.jpg', 'base64')
-        await expect(decryptGcm(cipher, key, iv, 'file.jpg', 'base64')).resolves.toBe(bytes)
+        const cipher = await encryptGcm(bytes, key, iv, { aad: 'file.jpg', encoding: 'base64' })
+        await expect(
+            decryptGcm(cipher, key, iv, { aad: 'file.jpg', encoding: 'base64' })
+        ).resolves.toBe(bytes)
     })
 })
 

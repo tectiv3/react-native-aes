@@ -87,7 +87,7 @@ describe('encrypt / decrypt', () => {
     it.each(['', 'AAAA', 'AAA=', 'AA==', 'AAAAAAA='])(
         'passes base64 %p to native',
         async ciphertext => {
-            await decrypt(ciphertext, KEY256, IV16, 'aes-256-ctr', 'base64')
+            await decrypt(ciphertext, KEY256, IV16, 'aes-256-ctr', { encoding: 'base64' })
             expect(native.decrypt).toHaveBeenCalledWith(
                 ciphertext,
                 KEY256,
@@ -114,19 +114,19 @@ describe('encrypt / decrypt', () => {
 
     it.each(['hex', 'utf-8', 'UTF8', 'binary', null])('rejects encoding %p', async encoding => {
         await expect(
-            encrypt('data', KEY256, IV16, 'aes-256-cbc', encoding as never)
+            encrypt('data', KEY256, IV16, 'aes-256-cbc', { encoding: encoding as never })
         ).rejects.toThrow('Unsupported encoding')
         await expect(
-            decrypt('AAAA', KEY256, IV16, 'aes-256-cbc', encoding as never)
+            decrypt('AAAA', KEY256, IV16, 'aes-256-cbc', { encoding: encoding as never })
         ).rejects.toThrow('Unsupported encoding')
         expect(native.encrypt).not.toHaveBeenCalled()
         expect(native.decrypt).not.toHaveBeenCalled()
     })
 
     it.each(['not base64', 'AAA', 'AA-_'])('rejects base64 data %p', async data => {
-        await expect(encrypt(data, KEY256, IV16, 'aes-256-cbc', 'base64')).rejects.toThrow(
-            'data must be standard base64'
-        )
+        await expect(
+            encrypt(data, KEY256, IV16, 'aes-256-cbc', { encoding: 'base64' })
+        ).rejects.toThrow('data must be standard base64')
         expect(native.encrypt).not.toHaveBeenCalled()
     })
 })
@@ -224,5 +224,26 @@ describe('randomKey', () => {
 
     it.each([1, 16, 1024])('accepts length %p', async length => {
         await expect(randomKey(length)).resolves.toMatch(new RegExp(`^[0-9a-f]{${length * 2}}$`))
+    })
+})
+
+describe('options', () => {
+    // Before 4.0.0 the fourth argument of encryptGcm was the aad, so an encoding passed there was used silently.
+    it.each(['base64', 'utf8', 'header', null, 1, []])(
+        'rejects %p instead of an object',
+        async options => {
+            const bad = options as never
+            const message = 'options must be an object'
+            await expect(encrypt('data', KEY256, IV16, 'aes-256-cbc', bad)).rejects.toThrow(message)
+            await expect(decrypt('AAAA', KEY256, IV16, 'aes-256-cbc', bad)).rejects.toThrow(message)
+            await expect(encryptGcm('data', KEY256, IV12, bad)).rejects.toThrow(message)
+            await expect(decryptGcm('AAAA', KEY256, IV12, bad)).rejects.toThrow(message)
+            expect(native.encryptGcm).not.toHaveBeenCalled()
+        }
+    )
+
+    it('passes aad and encoding to native', async () => {
+        await encryptGcm('AAAA', KEY256, IV12, { aad: 'header', encoding: 'base64' })
+        expect(native.encryptGcm).toHaveBeenCalledWith('AAAA', KEY256, IV12, 'header', 'base64')
     })
 })

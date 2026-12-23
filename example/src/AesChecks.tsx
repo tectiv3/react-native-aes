@@ -14,6 +14,7 @@ import {
 } from 'react-native-safe-area-context';
 import Aes from 'react-native-aes-crypto';
 import libPackage from '../../package.json';
+import { toApiArgs } from '../../test/vectors/api-args';
 import vectors from '../../test/vectors/vectors.json';
 
 // Runs every check in test/vectors/vectors.json twice: through the validated JS API and straight against the
@@ -42,7 +43,11 @@ const nativeModule = TurboModuleRegistry.get(
   'Aes',
 ) as unknown as Callable | null;
 
-async function invoke(target: Callable | null, check: Check): Promise<Outcome> {
+async function invoke(
+  target: Callable | null,
+  check: Check,
+  api: boolean,
+): Promise<Outcome> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
@@ -54,8 +59,9 @@ async function invoke(target: Callable | null, check: Check): Promise<Outcome> {
     if (!target) throw new Error('native module not found');
     const fn = target[check.call];
     if (!fn) throw new Error(`no function ${check.call}`);
+    const args = api ? toApiArgs(check.call, check.args) : check.args;
     const value = await Promise.race([
-      Promise.resolve().then(() => fn(...check.args)),
+      Promise.resolve().then(() => fn(...args)),
       timeout,
     ]);
     return { kind: 'resolve', value };
@@ -110,24 +116,33 @@ const largeCases: {
 async function roundTrip(
   target: Callable | null,
   c: (typeof largeCases)[number],
+  api: boolean,
 ): Promise<Verdict> {
   const started = Date.now();
-  const encrypted = await invoke(target, {
-    group: 'large',
-    name: c.name,
-    call: c.encrypt,
-    args: [c.data, ...c.args],
-    expect: { reject: true },
-  });
+  const encrypted = await invoke(
+    target,
+    {
+      group: 'large',
+      name: c.name,
+      call: c.encrypt,
+      args: [c.data, ...c.args],
+      expect: { reject: true },
+    },
+    api,
+  );
   if (encrypted.kind === 'reject')
     return { pass: false, detail: `encrypt: ${encrypted.message}` };
-  const decrypted = await invoke(target, {
-    group: 'large',
-    name: c.name,
-    call: c.decrypt,
-    args: [encrypted.value, ...c.args],
-    expect: { reject: true },
-  });
+  const decrypted = await invoke(
+    target,
+    {
+      group: 'large',
+      name: c.name,
+      call: c.decrypt,
+      args: [encrypted.value, ...c.args],
+      expect: { reject: true },
+    },
+    api,
+  );
   if (decrypted.kind === 'reject')
     return { pass: false, detail: `decrypt: ${decrypted.message}` };
   const pass = decrypted.value === c.data;
@@ -217,11 +232,11 @@ function Screen() {
       for (const check of checks) {
         const js = evaluate(
           check.expect,
-          await invoke(Aes as unknown as Callable, check),
+          await invoke(Aes as unknown as Callable, check, true),
         );
         const native = evaluate(
           check.expect,
-          await invoke(nativeModule, check),
+          await invoke(nativeModule, check, false),
           check.nativeError,
         );
         out.push({ check, js, native });
@@ -235,8 +250,8 @@ function Screen() {
             args: [],
             expect: { reject: true },
           },
-          js: await roundTrip(Aes as unknown as Callable, c),
-          native: await roundTrip(nativeModule, c),
+          js: await roundTrip(Aes as unknown as Callable, c, true),
+          native: await roundTrip(nativeModule, c, false),
         });
       }
       setResults(out);

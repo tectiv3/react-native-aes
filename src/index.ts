@@ -20,6 +20,16 @@ export type PbkdfAlgorithm = 'sha1' | 'sha256' | 'sha512'
 /** How plaintext is passed in and returned: UTF-8 text, or base64 for binary data. */
 export type Encoding = 'utf8' | 'base64'
 
+export interface EncodingOptions {
+    /** How plaintext is passed in or returned. Default `'utf8'`. */
+    encoding?: Encoding
+}
+
+export interface GcmOptions extends EncodingOptions {
+    /** Additional authenticated data, UTF-8 text. Must be the same for decryption. Default `''`. */
+    aad?: string
+}
+
 // Limits shared by every platform; the native code enforces the same ones.
 const AES_KEY_BYTES: Record<AesAlgorithm, number> = {
     'aes-128-cbc': 16,
@@ -49,6 +59,12 @@ function native(): Spec {
 
 function assertString(name: string, value: unknown): asserts value is string {
     if (typeof value !== 'string') throw new TypeError(`${name} must be a string`)
+}
+
+function assertOptions(value: unknown): asserts value is object {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+        throw new TypeError('options must be an object')
+    }
 }
 
 function assertHex(
@@ -104,15 +120,17 @@ function assertAesAlgorithm(value: unknown): asserts value is AesAlgorithm {
 
 /**
  * Encrypts with AES-CBC (PKCS#7) or AES-CTR. Key and IV are hex. Returns base64.
- * @param encoding `'utf8'` for text, `'base64'` for binary data.
+ * @param options.encoding `'utf8'` for text, `'base64'` for binary data.
  */
 export async function encrypt(
     data: string,
     key: string,
     iv: string,
     algorithm: AesAlgorithm,
-    encoding: Encoding = 'utf8'
+    options: EncodingOptions = {}
 ): Promise<string> {
+    assertOptions(options)
+    const { encoding = 'utf8' } = options
     assertPlaintext(data, encoding)
     assertAesAlgorithm(algorithm)
     assertHex('key', key, [AES_KEY_BYTES[algorithm]])
@@ -122,15 +140,17 @@ export async function encrypt(
 
 /**
  * Decrypts base64 ciphertext produced by `encrypt`.
- * @param encoding `'utf8'` rejects if the plaintext is not valid UTF-8; `'base64'` returns the raw bytes as base64.
+ * @param options.encoding `'utf8'` rejects if the plaintext is not valid UTF-8; `'base64'` returns the raw bytes as base64.
  */
 export async function decrypt(
     ciphertext: string,
     key: string,
     iv: string,
     algorithm: AesAlgorithm,
-    encoding: Encoding = 'utf8'
+    options: EncodingOptions = {}
 ): Promise<string> {
+    assertOptions(options)
+    const { encoding = 'utf8' } = options
     assertBase64('ciphertext', ciphertext)
     assertAesAlgorithm(algorithm)
     assertHex('key', key, [AES_KEY_BYTES[algorithm]])
@@ -196,16 +216,17 @@ export async function sha512(text: string): Promise<string> {
 /**
  * AES-GCM with a 12-byte IV and a 128-bit tag. Returns base64 of ciphertext followed by the tag.
  * Never reuse an IV with the same key.
- * @param aad Additional authenticated data, UTF-8 text.
- * @param encoding `'utf8'` for text, `'base64'` for binary data.
+ * @param options.aad Additional authenticated data, UTF-8 text.
+ * @param options.encoding `'utf8'` for text, `'base64'` for binary data.
  */
 export async function encryptGcm(
     data: string,
     key: string,
     iv: string,
-    aad: string = '',
-    encoding: Encoding = 'utf8'
+    options: GcmOptions = {}
 ): Promise<string> {
+    assertOptions(options)
+    const { aad = '', encoding = 'utf8' } = options
     assertPlaintext(data, encoding)
     assertHex('key', key, GCM_KEY_BYTES)
     assertHex('iv', iv, [GCM_IV_BYTES])
@@ -215,15 +236,16 @@ export async function encryptGcm(
 
 /**
  * Decrypts `encryptGcm` output. Rejects if authentication fails.
- * @param encoding `'utf8'` rejects if the plaintext is not valid UTF-8; `'base64'` returns the raw bytes as base64.
+ * @param options.encoding `'utf8'` rejects if the plaintext is not valid UTF-8; `'base64'` returns the raw bytes as base64.
  */
 export async function decryptGcm(
     ciphertext: string,
     key: string,
     iv: string,
-    aad: string = '',
-    encoding: Encoding = 'utf8'
+    options: GcmOptions = {}
 ): Promise<string> {
+    assertOptions(options)
+    const { aad = '', encoding = 'utf8' } = options
     assertBase64('ciphertext', ciphertext)
     assertHex('key', key, GCM_KEY_BYTES)
     assertHex('iv', iv, [GCM_IV_BYTES])

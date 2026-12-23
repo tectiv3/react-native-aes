@@ -50,7 +50,7 @@ describe('#48 #51 #54 #62: decrypting on a server', () => {
     it('Node decrypts AES-GCM output', async () => {
         const key = await randomKey(32)
         const iv = await randomKey(12)
-        const cipher = await encryptGcm('Hello, server ✓', key, iv, 'user-42')
+        const cipher = await encryptGcm('Hello, server ✓', key, iv, { aad: 'user-42' })
 
         const data = Buffer.from(cipher, 'base64')
         const decipher = createDecipheriv(
