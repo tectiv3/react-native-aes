@@ -37,7 +37,7 @@ internal object AesCrypto {
     fun encrypt(data: String, hexKey: String, hexIv: String, algorithm: String, encoding: String): String {
         val plaintext = plaintextFrom(data, encoding)
         val cipher = aesCipher(Cipher.ENCRYPT_MODE, hexKey, hexIv, algorithm)
-        return Base64.encodeToString(cipher.doFinal(plaintext), Base64.NO_WRAP)
+        return toBase64(cipher.doFinal(plaintext))
     }
 
     fun decrypt(ciphertext: String, hexKey: String, hexIv: String, algorithm: String, encoding: String): String {
@@ -54,7 +54,7 @@ internal object AesCrypto {
     fun encryptGcm(data: String, hexKey: String, hexIv: String, aad: String, encoding: String): String {
         val plaintext = plaintextFrom(data, encoding)
         val cipher = gcmCipher(Cipher.ENCRYPT_MODE, hexKey, hexIv, aad)
-        return Base64.encodeToString(cipher.doFinal(plaintext), Base64.NO_WRAP)
+        return toBase64(cipher.doFinal(plaintext))
     }
 
     fun decryptGcm(ciphertext: String, hexKey: String, hexIv: String, aad: String, encoding: String): String {
@@ -179,7 +179,11 @@ internal object AesCrypto {
     }
 
     private fun plaintextTo(bytes: ByteArray, encoding: String): String =
-        if (encoding == "base64") Base64.encodeToString(bytes, Base64.NO_WRAP) else fromUtf8(bytes)
+        if (encoding == "base64") toBase64(bytes) else fromUtf8(bytes)
+
+    // Not Base64.encodeToString: with it, 24 MB inputs ran out of memory in debug builds with a 192 MB heap. Base64 is
+    // ASCII, so decoding the bytes as ISO-8859-1 gives the same string.
+    private fun toBase64(bytes: ByteArray): String = String(Base64.encode(bytes, Base64.NO_WRAP), Charsets.ISO_8859_1)
 
     // android.util.Base64 skips characters outside the alphabet, so the input is validated first. Not with a regex:
     // Android's ICU regex engine fails on inputs of a few megabytes.
