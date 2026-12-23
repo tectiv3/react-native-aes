@@ -344,7 +344,7 @@ export async function randomKey(length: number): Promise<string> {
 }
 
 /** Same validated functions as the named exports, for `import Aes from 'react-native-aes-crypto'`. */
-const Aes = Object.freeze({
+const Aes = {
     encrypt,
     decrypt,
     pbkdf2,
@@ -357,6 +357,6 @@ const Aes = Object.freeze({
     decryptGcm,
     randomUuid,
     randomKey,
-})
+}
 
 export default Aes

@@ -93,7 +93,10 @@ describe('default export', () => {
         expect(native.randomKey).not.toHaveBeenCalled()
     })
 
-    it('is frozen', () => {
-        expect(Object.isFrozen(Aes)).toBe(true)
+    it('can be spied on', async () => {
+        const spy = jest.spyOn(Aes, 'encrypt').mockResolvedValue('stubbed')
+        await expect(Aes.encrypt('text', '', '', 'aes-256-cbc')).resolves.toBe('stubbed')
+        spy.mockRestore()
+        expect(Aes.encrypt).toBe(encrypt)
     })
 })
