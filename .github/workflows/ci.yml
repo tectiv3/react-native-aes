@@ -4,6 +4,7 @@ on:
   push:
     branches: [master, develop, 'feature/**', 'hotfix/**', 'release/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,7 +28,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Reference vectors match the generator
         run: |
           uv run --no-project --with cryptography python -I test/vectors/generate.py > test/vectors/vectors.json
