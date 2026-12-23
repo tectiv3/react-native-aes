@@ -62,6 +62,11 @@ function utf8(value: string): Buffer {
     return Buffer.from(value, 'utf8')
 }
 
+function bytesFrom(value: string, encoding: string): Buffer {
+    check(encoding === 'utf8' || encoding === 'hex' || encoding === 'base64')
+    return encoding === 'hex' ? hex(value) : encoding === 'base64' ? base64(value) : utf8(value)
+}
+
 function plaintextFrom(data: string, encoding: string): Buffer {
     check(encoding === 'utf8' || encoding === 'base64')
     return encoding === 'base64' ? base64(data) : utf8(data)
@@ -103,10 +108,20 @@ function gcmParams(key: string, iv: string, aad: string) {
     return { algorithm, keyBytes, ivBytes, aad: utf8(aad) }
 }
 
-function hmac(algorithm: string, data: string, key: string): string {
-    const keyBytes = hex(key)
+function hmac(
+    algorithm: string,
+    data: string,
+    encoding: string,
+    key: string,
+    keyEncoding: string
+): string {
+    const keyBytes = bytesFrom(key, keyEncoding)
     check(keyBytes.length > 0)
-    return createHmac(algorithm, keyBytes).update(utf8(data)).digest('hex')
+    return createHmac(algorithm, keyBytes).update(bytesFrom(data, encoding)).digest('hex')
+}
+
+function digest(algorithm: string, text: string, encoding: string): string {
+    return createHash(algorithm).update(bytesFrom(text, encoding)).digest('hex')
 }
 
 const NodeAes: Spec = {
@@ -119,22 +134,23 @@ const NodeAes: Spec = {
             check(encoding === 'utf8' || encoding === 'base64')
             return plaintextTo(aes(true, base64(ciphertext), key, iv, algorithm), encoding)
         }),
-    pbkdf2: (password, salt, cost, length, algorithm) =>
+    pbkdf2: (password, salt, saltEncoding, cost, length, algorithm) =>
         run('keygen_fail', () => {
             integer(cost, 1, 2_147_483_647)
             integer(length, 128, 8192)
             check(length % 8 === 0 && PBKDF2_ALGORITHMS.includes(algorithm))
-            const saltBytes = utf8(salt)
-            check(saltBytes.length > 0)
+            const saltBytes = bytesFrom(salt, saltEncoding)
             return pbkdf2Sync(utf8(password), saltBytes, cost, length / 8, algorithm).toString(
                 'hex'
             )
         }),
-    hmac256: (data, key) => run('hmac_fail', () => hmac('sha256', data, key)),
-    hmac512: (data, key) => run('hmac_fail', () => hmac('sha512', data, key)),
-    sha1: text => run('sha1_fail', () => createHash('sha1').update(utf8(text)).digest('hex')),
-    sha256: text => run('sha256_fail', () => createHash('sha256').update(utf8(text)).digest('hex')),
-    sha512: text => run('sha512_fail', () => createHash('sha512').update(utf8(text)).digest('hex')),
+    hmac256: (data, encoding, key, keyEncoding) =>
+        run('hmac_fail', () => hmac('sha256', data, encoding, key, keyEncoding)),
+    hmac512: (data, encoding, key, keyEncoding) =>
+        run('hmac_fail', () => hmac('sha512', data, encoding, key, keyEncoding)),
+    sha1: (text, encoding) => run('sha1_fail', () => digest('sha1', text, encoding)),
+    sha256: (text, encoding) => run('sha256_fail', () => digest('sha256', text, encoding)),
+    sha512: (text, encoding) => run('sha512_fail', () => digest('sha512', text, encoding)),
     encryptGcm: (data, key, iv, aad, encoding) =>
         run('encrypt_gcm_fail', () => {
             const plaintext = plaintextFrom(data, encoding)

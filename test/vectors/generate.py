@@ -57,6 +57,12 @@ PLAINTEXT_CALLS = ("encrypt", "decrypt", "encryptGcm", "decryptGcm")
 def add(group, name, call, args, expect):
     if call in PLAINTEXT_CALLS and len(args) == 4:
         args = [*args, "utf8"]
+    if call == "pbkdf2" and len(args) == 5:
+        args = [*args[:2], "utf8", *args[2:]]
+    if call in ("hmac256", "hmac512") and len(args) == 2:
+        args = [args[0], "utf8", args[1], "hex"]
+    if call in ("sha1", "sha256", "sha512") and len(args) == 1:
+        args = [args[0], "utf8"]
     checks.append({"group": group, "name": name, "call": call, "args": args, "expect": expect})
 
 
@@ -136,7 +142,14 @@ add("pbkdf2", "cost 1.5 -> reject", "pbkdf2", ["password", "salt", 1.5, 256, "sh
 add("pbkdf2", "length 120 -> reject", "pbkdf2", ["password", "salt", 1, 120, "sha256"], REJECT)
 add("pbkdf2", "length 130 -> reject", "pbkdf2", ["password", "salt", 1, 130, "sha256"], REJECT)
 add("pbkdf2", "length 8200 -> reject", "pbkdf2", ["password", "salt", 1, 8200, "sha256"], REJECT)
-add("pbkdf2", "empty salt -> reject", "pbkdf2", ["password", "", 1, 256, "sha256"], REJECT)
+SALT = bytes.fromhex("ff00c328") + bytes(range(12))
+SALT_KEY = ok(hashlib.pbkdf2_hmac("sha256", b"password", SALT, 1000, 32).hex())
+add("pbkdf2", "pbkdf2 empty salt", "pbkdf2", ["password", "", 1000, 256, "sha256"],
+    ok(hashlib.pbkdf2_hmac("sha256", b"password", b"", 1000, 32).hex()))
+add("pbkdf2", "pbkdf2 binary salt as hex", "pbkdf2", ["password", SALT.hex(), "hex", 1000, 256, "sha256"], SALT_KEY)
+add("pbkdf2", "pbkdf2 binary salt as base64", "pbkdf2", ["password", b64(SALT), "base64", 1000, 256, "sha256"], SALT_KEY)
+add("pbkdf2", "pbkdf2 odd hex salt -> reject", "pbkdf2", ["password", "abc", "hex", 1, 256, "sha256"], REJECT)
+add("pbkdf2", "pbkdf2 unknown salt encoding -> reject", "pbkdf2", ["password", "salt", "latin1", 1, 256, "sha256"], REJECT)
 add("pbkdf2", "md5 -> reject", "pbkdf2", ["password", "salt", 1, 256, "md5"], REJECT)
 
 # --- HMAC / digests
@@ -149,6 +162,17 @@ for name, h in (("hmac256", "sha256"), ("hmac512", "sha512")):
 for h in ("sha1", "sha256", "sha512"):
     add("hash", f"{h} (#30)", h, [MSG], ok(hashlib.new(h, MSG.encode()).hexdigest()))
     add("hash", f"{h} empty", h, [""], ok(hashlib.new(h, b"").hexdigest()))
+RAW = b"\xff\xfe\x00binary"
+for name, h in (("hmac256", "sha256"), ("hmac512", "sha512")):
+    mac = lambda key, data: ok(hmac.new(key, data, h).hexdigest())
+    add("hash", f"{name} text key (#47)", name, [MSG, "utf8", "whsec_abc=", "utf8"], mac(b"whsec_abc=", MSG.encode()))
+    add("hash", f"{name} base64 key", name, [MSG, "utf8", b64(RAW), "base64"], mac(RAW, MSG.encode()))
+    add("hash", f"{name} binary data as base64", name, [b64(RAW), "base64", K32, "hex"], mac(bytes.fromhex(K32), RAW))
+    add("hash", f"{name} binary data as hex", name, [RAW.hex(), "hex", K32, "hex"], mac(bytes.fromhex(K32), RAW))
+    add("hash", f"{name} unknown encoding -> reject", name, [MSG, "latin1", K32, "hex"], REJECT)
+for h in ("sha1", "sha256", "sha512"):
+    add("hash", f"{h} binary as base64", h, [b64(RAW), "base64"], ok(hashlib.new(h, RAW).hexdigest()))
+    add("hash", f"{h} unknown encoding -> reject", h, [MSG, "latin1"], REJECT)
 
 # --- Strict input decoding
 add("strict", "odd-length key", "encrypt", [MSG, K32[:-1], IV, "aes-256-cbc"], REJECT)
@@ -212,6 +236,9 @@ NATIVE_ERRORS = {
     "pbkdf2": ("keygen_fail", "Key derivation failed: invalid parameters"),
     "hmac256": ("hmac_fail", "HMAC failed: invalid key or text"),
     "hmac512": ("hmac_fail", "HMAC failed: invalid key or text"),
+    "sha1": ("sha1_fail", "Hash failed: invalid text"),
+    "sha256": ("sha256_fail", "Hash failed: invalid text"),
+    "sha512": ("sha512_fail", "Hash failed: invalid text"),
     "encryptGcm": ("encrypt_gcm_fail", "GCM encryption failed: invalid key, IV, encoding or data"),
     "decryptGcm": ("decrypt_gcm_fail", "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"),
     "randomKey": ("random_fail", "Random key generation failed: invalid length"),

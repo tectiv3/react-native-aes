@@ -51,25 +51,32 @@ class AesModule(reactContext: ReactApplicationContext) : NativeAesSpec(reactCont
     override fun decrypt(ciphertext: String, key: String, iv: String, algorithm: String, encoding: String, promise: Promise) =
         execute(promise, "decrypt_fail") { AesCrypto.decrypt(ciphertext, key, iv, algorithm, encoding) }
 
-    override fun pbkdf2(password: String, salt: String, cost: Double, length: Double, algorithm: String, promise: Promise) =
-        execute(promise, "keygen_fail") {
-            AesCrypto.pbkdf2(password, salt, toInt(cost, "cost"), toInt(length, "length"), algorithm)
-        }
+    override fun pbkdf2(
+        password: String,
+        salt: String,
+        saltEncoding: String,
+        cost: Double,
+        length: Double,
+        algorithm: String,
+        promise: Promise,
+    ) = execute(promise, "keygen_fail") {
+        AesCrypto.pbkdf2(password, salt, saltEncoding, toInt(cost, "cost"), toInt(length, "length"), algorithm)
+    }
 
-    override fun hmac256(data: String, key: String, promise: Promise) =
-        execute(promise, "hmac_fail") { AesCrypto.hmac(data, key, "HmacSHA256") }
+    override fun hmac256(data: String, encoding: String, key: String, keyEncoding: String, promise: Promise) =
+        execute(promise, "hmac_fail") { AesCrypto.hmac(data, encoding, key, keyEncoding, "HmacSHA256") }
 
-    override fun hmac512(data: String, key: String, promise: Promise) =
-        execute(promise, "hmac_fail") { AesCrypto.hmac(data, key, "HmacSHA512") }
+    override fun hmac512(data: String, encoding: String, key: String, keyEncoding: String, promise: Promise) =
+        execute(promise, "hmac_fail") { AesCrypto.hmac(data, encoding, key, keyEncoding, "HmacSHA512") }
 
-    override fun sha1(text: String, promise: Promise) =
-        execute(promise, "sha1_fail") { AesCrypto.digest(text, "SHA-1") }
+    override fun sha1(text: String, encoding: String, promise: Promise) =
+        execute(promise, "sha1_fail") { AesCrypto.digest(text, encoding, "SHA-1") }
 
-    override fun sha256(text: String, promise: Promise) =
-        execute(promise, "sha256_fail") { AesCrypto.digest(text, "SHA-256") }
+    override fun sha256(text: String, encoding: String, promise: Promise) =
+        execute(promise, "sha256_fail") { AesCrypto.digest(text, encoding, "SHA-256") }
 
-    override fun sha512(text: String, promise: Promise) =
-        execute(promise, "sha512_fail") { AesCrypto.digest(text, "SHA-512") }
+    override fun sha512(text: String, encoding: String, promise: Promise) =
+        execute(promise, "sha512_fail") { AesCrypto.digest(text, encoding, "SHA-512") }
 
     override fun encryptGcm(data: String, key: String, iv: String, aad: String, encoding: String, promise: Promise) =
         execute(promise, "encrypt_gcm_fail") { AesCrypto.encryptGcm(data, key, iv, aad, encoding) }

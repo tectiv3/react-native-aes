@@ -598,6 +598,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1000,
     256,
     "sha1"
@@ -613,6 +614,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1000,
     256,
     "sha256"
@@ -628,6 +630,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1000,
     256,
     "sha512"
@@ -643,6 +646,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     2,
     136,
     "sha256"
@@ -658,6 +662,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     3,
     8192,
     "sha1"
@@ -673,6 +678,7 @@
    "args": [
     "",
     "salt",
+    "utf8",
     10,
     256,
     "sha256"
@@ -688,6 +694,7 @@
    "args": [
     "pässwörd🙂",
     "sälz",
+    "utf8",
     5,
     512,
     "sha512"
@@ -703,6 +710,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     0,
     256,
     "sha256"
@@ -722,6 +730,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1.5,
     256,
     "sha256"
@@ -741,6 +750,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1,
     120,
     "sha256"
@@ -760,6 +770,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1,
     130,
     "sha256"
@@ -779,6 +790,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1,
     8200,
     "sha256"
@@ -793,11 +805,80 @@
   },
   {
    "group": "pbkdf2",
-   "name": "empty salt -> reject",
+   "name": "pbkdf2 empty salt",
    "call": "pbkdf2",
    "args": [
     "password",
     "",
+    "utf8",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "26939681d19995a2cefb7b90d13e1343f09b30f0abbd07416a23b9bc3c5b3536"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 binary salt as hex",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "ff00c328000102030405060708090a0b",
+    "hex",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "929bd6d6605b225f9d0b977e3f854158478030b0d2ce014f0dcd8f5dfbb06784"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 binary salt as base64",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "/wDDKAABAgMEBQYHCAkKCw==",
+    "base64",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "929bd6d6605b225f9d0b977e3f854158478030b0d2ce014f0dcd8f5dfbb06784"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 odd hex salt -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "abc",
+    "hex",
+    1,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 unknown salt encoding -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "latin1",
     1,
     256,
     "sha256"
@@ -817,6 +898,7 @@
    "args": [
     "password",
     "salt",
+    "utf8",
     1,
     256,
     "md5"
@@ -835,7 +917,9 @@
    "call": "hmac256",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
    ],
    "expect": {
     "resolve": "9eb1ec523b0e41a36bad08ceac9e5be9c979e19a062f15f72354c2cba25a66b1"
@@ -847,7 +931,9 @@
    "call": "hmac256",
    "args": [
     "",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
    ],
    "expect": {
     "resolve": "d38b42096d80f45f826b44a9d5607de72496a415d3f4a1a8c88e3bb9da8dc1cb"
@@ -859,7 +945,9 @@
    "call": "hmac256",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "hex"
    ],
    "expect": {
     "resolve": "4d1cdbeaf0681acd65e401d6dcef6fecb34535acbd97441cfe0f9aa305ba3dbb"
@@ -871,7 +959,9 @@
    "call": "hmac256",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    ""
+    "utf8",
+    "",
+    "hex"
    ],
    "expect": {
     "reject": true
@@ -887,7 +977,9 @@
    "call": "hmac256",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "abc"
+    "utf8",
+    "abc",
+    "hex"
    ],
    "expect": {
     "reject": true
@@ -903,7 +995,9 @@
    "call": "hmac512",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
    ],
    "expect": {
     "resolve": "a2ed8b0e8a0de83a6f22e39de9b035a543f4e0800bafa2af01d2c246bc72a7be54473e685baf70dfa42961fa0f929f8c95f53a7a06d943ffdaa6b89d1ed24824"
@@ -915,7 +1009,9 @@
    "call": "hmac512",
    "args": [
     "",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
    ],
    "expect": {
     "resolve": "b04a70f45e9529968060f0026344d5f4da59f1c3ce228245f6bb088d7b8aa9fc8f5f3c2a48027e48338de0fbec7d9d8fed963ae333d2b9c5704e2e95864ec78b"
@@ -927,7 +1023,9 @@
    "call": "hmac512",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7"
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "hex"
    ],
    "expect": {
     "resolve": "d5f4eae841557f2011f65e2be932230983a3bf98801cfe5cc2b403aab7984d2291111e437e437767ab9f76bb447d6629ba8fad1182e0446fcbcc70b665c5441e"
@@ -939,7 +1037,9 @@
    "call": "hmac512",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    ""
+    "utf8",
+    "",
+    "hex"
    ],
    "expect": {
     "reject": true
@@ -955,7 +1055,9 @@
    "call": "hmac512",
    "args": [
     "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
-    "abc"
+    "utf8",
+    "abc",
+    "hex"
    ],
    "expect": {
     "reject": true
@@ -970,7 +1072,8 @@
    "name": "sha1 (#30)",
    "call": "sha1",
    "args": [
-    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
    ],
    "expect": {
     "resolve": "a4c50f35e607febd46dbd4b6cbddca46c6020970"
@@ -981,7 +1084,8 @@
    "name": "sha1 empty",
    "call": "sha1",
    "args": [
-    ""
+    "",
+    "utf8"
    ],
    "expect": {
     "resolve": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
@@ -992,7 +1096,8 @@
    "name": "sha256 (#30)",
    "call": "sha256",
    "args": [
-    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
    ],
    "expect": {
     "resolve": "cf10ef6da6e4617b66ef276ab1b160151bb4df869da191f2e86339a939ca2969"
@@ -1003,7 +1108,8 @@
    "name": "sha256 empty",
    "call": "sha256",
    "args": [
-    ""
+    "",
+    "utf8"
    ],
    "expect": {
     "resolve": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1014,7 +1120,8 @@
    "name": "sha512 (#30)",
    "call": "sha512",
    "args": [
-    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
    ],
    "expect": {
     "resolve": "58bd3be722065815140d9ce10587caad2ee7d8a5171e21a533cdaae0ffdf00d6d4b9fb58fcb6f674d54e2767dbec22024c66d5a5d00b20a281105dcbc9b96c51"
@@ -1025,10 +1132,243 @@
    "name": "sha512 empty",
    "call": "sha512",
    "args": [
-    ""
+    "",
+    "utf8"
    ],
    "expect": {
     "resolve": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 text key (#47)",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "whsec_abc=",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "c1045db6b54d8f767342e1a0054ef2b05028f2841ce0cfd581db884a14ea0ed9"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 base64 key",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "51b2b6d070534dc1bf8a4d27930e4fcc5a30a757cee33da9fb3c44ff55db02f3"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 binary data as base64",
+   "call": "hmac256",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "146af751b9a94ac1d59858a7a1c162572fe7a443fc1b8bad361bcda6072fc735"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 binary data as hex",
+   "call": "hmac256",
+   "args": [
+    "fffe0062696e617279",
+    "hex",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "146af751b9a94ac1d59858a7a1c162572fe7a443fc1b8bad361bcda6072fc735"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 unknown encoding -> reject",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 text key (#47)",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "whsec_abc=",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "09f36a7a0f50a934270c5244d71549cff9838f76c1d6e5ffd37bc97709873e22a0588004d684fa34035bcbecc165d9754eaff0bf84b14048f7304581ccb3d9b4"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 base64 key",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "6c92cbb95aca34dd1ac988afb74493747d40c3017339777e4139abb000bbd712f896b957b2eb64df618a8f520fedfb3737880eb092948159ebad06ce9a30d326"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 binary data as base64",
+   "call": "hmac512",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "1cbafa7880991bc32904bb2444d0226e8a84df811762cd1ef047bd20db773d865881785584d8bf90f723377891c3fd0ebdce2b49c513e7bf03ca0afc6c8128df"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 binary data as hex",
+   "call": "hmac512",
+   "args": [
+    "fffe0062696e617279",
+    "hex",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "1cbafa7880991bc32904bb2444d0226e8a84df811762cd1ef047bd20db773d865881785584d8bf90f723377891c3fd0ebdce2b49c513e7bf03ca0afc6c8128df"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 unknown encoding -> reject",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 binary as base64",
+   "call": "sha1",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "132fc8539b71cb2f8ccf6f0e8d6abff00be952f9"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 unknown encoding -> reject",
+   "call": "sha1",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha1_fail",
+    "message": "Hash failed: invalid text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 binary as base64",
+   "call": "sha256",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "7558fff372a1af85660fee0328c00bbde492dd07e83a8ef18d7f0a5ba199e6c3"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 unknown encoding -> reject",
+   "call": "sha256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha256_fail",
+    "message": "Hash failed: invalid text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 binary as base64",
+   "call": "sha512",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "8a9153a47c008b4fcf52feedee390a17de7d022f04222ba0fd82b0334a66584e0a6efe53bfb5d28704e2cd4d332d5c31efd463defcef20d08923e8cb5888db41"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 unknown encoding -> reject",
+   "call": "sha512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha512_fail",
+    "message": "Hash failed: invalid text"
    }
   },
   {

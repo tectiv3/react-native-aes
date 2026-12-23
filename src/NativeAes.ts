@@ -19,15 +19,16 @@ export interface Spec extends TurboModule {
     pbkdf2(
         password: string,
         salt: string,
+        saltEncoding: string,
         cost: number,
         length: number,
         algorithm: string
     ): Promise<string>
-    hmac256(data: string, key: string): Promise<string>
-    hmac512(data: string, key: string): Promise<string>
-    sha1(text: string): Promise<string>
-    sha256(text: string): Promise<string>
-    sha512(text: string): Promise<string>
+    hmac256(data: string, encoding: string, key: string, keyEncoding: string): Promise<string>
+    hmac512(data: string, encoding: string, key: string, keyEncoding: string): Promise<string>
+    sha1(text: string, encoding: string): Promise<string>
+    sha256(text: string, encoding: string): Promise<string>
+    sha512(text: string, encoding: string): Promise<string>
     encryptGcm(
         data: string,
         key: string,

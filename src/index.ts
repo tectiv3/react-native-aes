@@ -30,6 +30,21 @@ export interface GcmOptions extends EncodingOptions {
     aad?: string
 }
 
+/** How a salt, HMAC key, HMAC data or hash input is written: UTF-8 text, or hex/base64 for bytes. */
+export type InputEncoding = 'utf8' | 'hex' | 'base64'
+
+export interface Pbkdf2Options {
+    /** Default `'utf8'`: a hex string is then used as text, not as the bytes it stands for. */
+    saltEncoding?: InputEncoding
+}
+
+export interface HmacOptions {
+    /** Encoding of `data`. Default `'utf8'`. */
+    encoding?: InputEncoding
+    /** Encoding of `key`. Default `'hex'`. Use `'utf8'` for an API secret that is an ordinary string. */
+    keyEncoding?: InputEncoding
+}
+
 // Limits shared by every platform; the native code enforces the same ones.
 const AES_KEY_BYTES: Record<AesAlgorithm, number> = {
     'aes-128-cbc': 16,
@@ -48,6 +63,7 @@ const PBKDF2_MAX_BITS = 8192
 const PBKDF2_MAX_COST = 2_147_483_647
 const RANDOM_KEY_MAX_BYTES = 1024
 const ENCODINGS: readonly Encoding[] = ['utf8', 'base64']
+const INPUT_ENCODINGS: readonly InputEncoding[] = ['utf8', 'hex', 'base64']
 
 const HEX_RE = /^(?:[0-9a-fA-F]{2})*$/
 const BASE64_RE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/
@@ -98,6 +114,17 @@ function assertBase64(name: string, value: unknown): asserts value is string {
     assertString(name, value)
     if (!BASE64_RE.test(value))
         throw new Error(`${name} must be standard base64 without whitespace`)
+}
+
+function assertInput(name: string, value: unknown, encoding: unknown): asserts value is string {
+    if (!INPUT_ENCODINGS.includes(encoding as InputEncoding)) {
+        throw new Error(
+            `Unsupported encoding "${String(encoding)}" for ${name}. Use: ${INPUT_ENCODINGS.join(', ')}`
+        )
+    }
+    if (encoding === 'hex') assertHex(name, value)
+    else if (encoding === 'base64') assertBase64(name, value)
+    else assertText(name, value)
 }
 
 function assertInteger(
@@ -172,17 +199,22 @@ export async function decrypt(
     return native().decrypt(ciphertext, key, iv, algorithm, encoding)
 }
 
-/** PBKDF2 over UTF-8 password and salt. `length` is in bits (multiple of 8). Returns hex. */
+/**
+ * PBKDF2 over a UTF-8 password. `length` is in bits (multiple of 8). Returns hex.
+ * @param options.saltEncoding `'utf8'` for a text salt, `'hex'` or `'base64'` for bytes.
+ */
 export async function pbkdf2(
     password: string,
     salt: string,
     cost: number,
     length: number,
-    algorithm: PbkdfAlgorithm
+    algorithm: PbkdfAlgorithm,
+    options: Pbkdf2Options = {}
 ): Promise<string> {
+    assertOptions(options)
+    const { saltEncoding = 'utf8' } = options
     assertText('password', password)
-    assertText('salt', salt)
-    if (salt.length === 0) throw new Error('salt must not be empty')
+    assertInput('salt', salt, saltEncoding)
     assertInteger('cost', cost, 1, PBKDF2_MAX_COST)
     assertInteger('length', length, PBKDF2_MIN_BITS, PBKDF2_MAX_BITS)
     if (length % 8 !== 0) throw new RangeError('length must be a multiple of 8 (bits)')
@@ -191,39 +223,72 @@ export async function pbkdf2(
             `Unsupported algorithm "${String(algorithm)}". Use: ${PBKDF2_ALGORITHMS.join(', ')}`
         )
     }
-    return native().pbkdf2(password, salt, cost, length, algorithm)
+    return native().pbkdf2(password, salt, saltEncoding, cost, length, algorithm)
 }
 
-/** HMAC-SHA256 of UTF-8 `data` with a hex key. Returns hex. */
-export async function hmac256(data: string, key: string): Promise<string> {
-    assertText('data', data)
-    assertHex('key', key)
+async function hmac(
+    call: 'hmac256' | 'hmac512',
+    data: string,
+    key: string,
+    options: HmacOptions
+): Promise<string> {
+    assertOptions(options)
+    const { encoding = 'utf8', keyEncoding = 'hex' } = options
+    assertInput('data', data, encoding)
+    assertInput('key', key, keyEncoding)
     if (key.length === 0) throw new Error('key must not be empty')
-    return native().hmac256(data, key)
+    return native()[call](data, encoding, key, keyEncoding)
 }
 
-/** HMAC-SHA512 of UTF-8 `data` with a hex key. Returns hex. */
-export async function hmac512(data: string, key: string): Promise<string> {
-    assertText('data', data)
-    assertHex('key', key)
-    if (key.length === 0) throw new Error('key must not be empty')
-    return native().hmac512(data, key)
+/** HMAC-SHA256. By default `data` is UTF-8 text and `key` is hex. Returns hex. */
+export async function hmac256(
+    data: string,
+    key: string,
+    options: HmacOptions = {}
+): Promise<string> {
+    return hmac('hmac256', data, key, options)
+}
+
+/** HMAC-SHA512. By default `data` is UTF-8 text and `key` is hex. Returns hex. */
+export async function hmac512(
+    data: string,
+    key: string,
+    options: HmacOptions = {}
+): Promise<string> {
+    return hmac('hmac512', data, key, options)
+}
+
+async function hash(
+    call: 'sha1' | 'sha256' | 'sha512',
+    text: string,
+    options: { encoding?: InputEncoding }
+): Promise<string> {
+    assertOptions(options)
+    const { encoding = 'utf8' } = options
+    assertInput('text', text, encoding)
+    return native()[call](text, encoding)
 }
 
 /** @deprecated SHA-1 is broken for collision resistance. Use sha256 or sha512. */
-export async function sha1(text: string): Promise<string> {
-    assertText('text', text)
-    return native().sha1(text)
+export async function sha1(
+    text: string,
+    options: { encoding?: InputEncoding } = {}
+): Promise<string> {
+    return hash('sha1', text, options)
 }
 
-export async function sha256(text: string): Promise<string> {
-    assertText('text', text)
-    return native().sha256(text)
+export async function sha256(
+    text: string,
+    options: { encoding?: InputEncoding } = {}
+): Promise<string> {
+    return hash('sha256', text, options)
 }
 
-export async function sha512(text: string): Promise<string> {
-    assertText('text', text)
-    return native().sha512(text)
+export async function sha512(
+    text: string,
+    options: { encoding?: InputEncoding } = {}
+): Promise<string> {
+    return hash('sha512', text, options)
 }
 
 /**

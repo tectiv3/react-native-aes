@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto'
 import { NativeModules } from 'react-native'
 import {
     encrypt,
@@ -136,10 +137,15 @@ describe('pbkdf2', () => {
         await expect(pbkdf2('', 'salt', 1, 256, 'sha256')).resolves.toMatch(/^[0-9a-f]{64}$/)
     })
 
-    it('rejects an empty salt', async () => {
-        await expect(pbkdf2('pass', '', 1000, 256, 'sha256')).rejects.toThrow(
-            'salt must not be empty'
-        )
+    it('accepts an empty salt', async () => {
+        await expect(pbkdf2('pass', '', 1000, 256, 'sha256')).resolves.toMatch(/^[0-9a-f]{64}$/)
+    })
+
+    it('rejects an odd-length hex salt', async () => {
+        await expect(
+            pbkdf2('pass', 'abc', 1000, 256, 'sha256', { saltEncoding: 'hex' })
+        ).rejects.toThrow('salt must be an even-length hex string')
+        expect(native.pbkdf2).not.toHaveBeenCalled()
     })
 
     it.each([0, -1, 1.5, NaN, Infinity, 2 ** 31])('rejects cost %p', async cost => {
@@ -175,6 +181,18 @@ describe('hmac', () => {
     it.each(['not-hex!', 'xyz', 'abc'])('rejects key %p', async key => {
         await expect(hmac256('data', key)).rejects.toThrow('even-length hex')
         await expect(hmac512('data', key)).rejects.toThrow('even-length hex')
+    })
+
+    it('rejects an unsupported key encoding', async () => {
+        const options = { keyEncoding: 'latin1' as never }
+        await expect(hmac256('data', 'ab', options)).rejects.toThrow('Unsupported encoding')
+        await expect(hmac512('data', 'ab', options)).rejects.toThrow('Unsupported encoding')
+        expect(native.hmac256).not.toHaveBeenCalled()
+    })
+
+    it('uses a text key as it is', async () => {
+        const expected = createHmac('sha256', 'whsec_abc=').update('data').digest('hex')
+        await expect(hmac256('data', 'whsec_abc=', { keyEncoding: 'utf8' })).resolves.toBe(expected)
     })
 })
 

@@ -65,7 +65,7 @@ internal object AesCrypto {
     }
 
     /** RFC 8018 PBKDF2 over JCA HMAC; `SecretKeyFactory` PBKDF2WithHmacSHA256/512 is not available below API 26. */
-    fun pbkdf2(password: String, salt: String, cost: Int, lengthBits: Int, algorithm: String): String {
+    fun pbkdf2(password: String, salt: String, saltEncoding: String, cost: Int, lengthBits: Int, algorithm: String): String {
         require(lengthBits in PBKDF2_MIN_BITS..PBKDF2_MAX_BITS && lengthBits % 8 == 0) {
             "length must be a multiple of 8 between $PBKDF2_MIN_BITS and $PBKDF2_MAX_BITS bits, got $lengthBits"
         }
@@ -76,8 +76,7 @@ internal object AesCrypto {
             "sha512" -> "HmacSHA512"
             else -> throw IllegalArgumentException("Unsupported PBKDF2 algorithm: $algorithm")
         }
-        val saltBytes = utf8(salt)
-        require(saltBytes.isNotEmpty()) { "salt must not be empty" }
+        val saltBytes = bytesFrom(salt, saltEncoding, "salt")
 
         // SecretKeySpec rejects an empty key. HMAC zero-pads short keys to the block size, so one zero byte is equivalent.
         val passwordBytes = utf8(password).takeIf { it.isNotEmpty() } ?: ByteArray(1)
@@ -105,16 +104,16 @@ internal object AesCrypto {
         return toHex(derived)
     }
 
-    fun hmac(text: String, hexKey: String, macName: String): String {
-        val key = fromHex(hexKey, "key")
-        require(key.isNotEmpty()) { "key must not be empty" }
+    fun hmac(data: String, encoding: String, key: String, keyEncoding: String, macName: String): String {
+        val keyBytes = bytesFrom(key, keyEncoding, "key")
+        require(keyBytes.isNotEmpty()) { "key must not be empty" }
         val mac = Mac.getInstance(macName)
-        mac.init(SecretKeySpec(key, macName))
-        return toHex(mac.doFinal(utf8(text)))
+        mac.init(SecretKeySpec(keyBytes, macName))
+        return toHex(mac.doFinal(bytesFrom(data, encoding, "data")))
     }
 
-    fun digest(text: String, algorithm: String): String =
-        toHex(MessageDigest.getInstance(algorithm).digest(utf8(text)))
+    fun digest(text: String, encoding: String, algorithm: String): String =
+        toHex(MessageDigest.getInstance(algorithm).digest(bytesFrom(text, encoding, "text")))
 
     fun randomUuid(): String = UUID.randomUUID().toString().lowercase(Locale.ROOT)
 
@@ -160,6 +159,14 @@ internal object AesCrypto {
             }
             ((hi shl 4) or lo).toByte()
         }
+    }
+
+    // Salts, HMAC keys, HMAC data and hash input are UTF-8 text, hex or base64.
+    private fun bytesFrom(text: String, encoding: String, name: String): ByteArray = when (encoding) {
+        "utf8" -> utf8(text)
+        "hex" -> fromHex(text, name)
+        "base64" -> fromBase64(text, name)
+        else -> throw IllegalArgumentException("unsupported encoding for $name: $encoding")
     }
 
     // Plaintext is UTF-8 text or base64 of binary data, selected by the "encoding" argument.

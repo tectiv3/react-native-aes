@@ -85,6 +85,14 @@ static int hexNibble(unichar c) {
     return [@"﻿" stringByAppendingString:string];
 }
 
+// Salts, HMAC keys, HMAC data and hash input are UTF-8 text, hex or base64.
++ (nullable NSData *)bytesFrom:(NSString *)string encoding:(NSString *)encoding {
+    if ([encoding isEqualToString:@"utf8"]) return [self utf8:string];
+    if ([encoding isEqualToString:@"hex"]) return [self fromHex:string];
+    if ([encoding isEqualToString:@"base64"]) return [self fromBase64:string];
+    return nil;
+}
+
 // Plaintext is UTF-8 text or base64 of binary data, selected by the "encoding" argument.
 + (nullable NSData *)plaintextFrom:(NSString *)string encoding:(NSString *)encoding {
     if ([encoding isEqualToString:@"utf8"]) return [self utf8:string];
@@ -215,7 +223,7 @@ static int hexNibble(unichar c) {
 
 #pragma mark - PBKDF2, HMAC, digests
 
-+ (nullable NSString *)pbkdf2:(NSString *)password salt:(NSString *)salt cost:(NSInteger)cost length:(NSInteger)length algorithm:(NSString *)algorithm {
++ (nullable NSString *)pbkdf2:(NSString *)password salt:(NSString *)salt saltEncoding:(NSString *)saltEncoding cost:(NSInteger)cost length:(NSInteger)length algorithm:(NSString *)algorithm {
     if (length < kPbkdf2MinBits || length > kPbkdf2MaxBits || length % 8 != 0) return nil;
     if (cost < 1 || cost > kPbkdf2MaxCost) return nil;
 
@@ -231,56 +239,62 @@ static int hexNibble(unichar c) {
     }
 
     NSData *passwordData = [self utf8:password];
-    NSData *saltData = [self utf8:salt];
-    if (passwordData == nil || saltData.length == 0) return nil;
+    NSData *saltData = [self bytesFrom:salt encoding:saltEncoding];
+    if (passwordData == nil || saltData == nil) return nil;
 
     NSMutableData *derived = [NSMutableData dataWithLength:(NSUInteger)length / 8];
     // An empty NSData may have NULL bytes, which CCKeyDerivationPBKDF rejects even with a zero length.
     const char *passwordBytes = passwordData.length > 0 ? passwordData.bytes : "";
+    const uint8_t *saltBytes = saltData.length > 0 ? saltData.bytes : (const uint8_t *)"";
     int status = CCKeyDerivationPBKDF(kCCPBKDF2,
                                       passwordBytes, passwordData.length,
-                                      saltData.bytes, saltData.length,
+                                      saltBytes, saltData.length,
                                       prf, (unsigned int)cost,
                                       derived.mutableBytes, derived.length);
     if (status != kCCSuccess) return nil;
     return [self toHex:derived];
 }
 
-+ (nullable NSString *)hmac:(CCHmacAlgorithm)algorithm length:(size_t)digestLength input:(NSString *)input key:(NSString *)key {
-    NSData *keyData = [self fromHex:key];
-    NSData *inputData = [self utf8:input];
++ (nullable NSString *)hmac:(CCHmacAlgorithm)algorithm
+                       length:(size_t)digestLength
+                        input:(NSString *)input
+                     encoding:(NSString *)encoding
+                          key:(NSString *)key
+                  keyEncoding:(NSString *)keyEncoding {
+    NSData *keyData = [self bytesFrom:key encoding:keyEncoding];
+    NSData *inputData = [self bytesFrom:input encoding:encoding];
     if (keyData.length == 0 || inputData == nil) return nil;
     NSMutableData *digest = [NSMutableData dataWithLength:digestLength];
     CCHmac(algorithm, keyData.bytes, keyData.length, inputData.bytes, inputData.length, digest.mutableBytes);
     return [self toHex:digest];
 }
 
-+ (nullable NSString *)hmac256:(NSString *)input key:(NSString *)key {
-    return [self hmac:kCCHmacAlgSHA256 length:CC_SHA256_DIGEST_LENGTH input:input key:key];
++ (nullable NSString *)hmac256:(NSString *)input encoding:(NSString *)encoding key:(NSString *)key keyEncoding:(NSString *)keyEncoding {
+    return [self hmac:kCCHmacAlgSHA256 length:CC_SHA256_DIGEST_LENGTH input:input encoding:encoding key:key keyEncoding:keyEncoding];
 }
 
-+ (nullable NSString *)hmac512:(NSString *)input key:(NSString *)key {
-    return [self hmac:kCCHmacAlgSHA512 length:CC_SHA512_DIGEST_LENGTH input:input key:key];
++ (nullable NSString *)hmac512:(NSString *)input encoding:(NSString *)encoding key:(NSString *)key keyEncoding:(NSString *)keyEncoding {
+    return [self hmac:kCCHmacAlgSHA512 length:CC_SHA512_DIGEST_LENGTH input:input encoding:encoding key:key keyEncoding:keyEncoding];
 }
 
-+ (nullable NSString *)sha1:(NSString *)input {
-    NSData *inputData = [self utf8:input];
++ (nullable NSString *)sha1:(NSString *)input encoding:(NSString *)encoding {
+    NSData *inputData = [self bytesFrom:input encoding:encoding];
     if (inputData == nil) return nil;
     NSMutableData *digest = [NSMutableData dataWithLength:CC_SHA1_DIGEST_LENGTH];
     CC_SHA1(inputData.bytes, (CC_LONG)inputData.length, digest.mutableBytes);
     return [self toHex:digest];
 }
 
-+ (nullable NSString *)sha256:(NSString *)input {
-    NSData *inputData = [self utf8:input];
++ (nullable NSString *)sha256:(NSString *)input encoding:(NSString *)encoding {
+    NSData *inputData = [self bytesFrom:input encoding:encoding];
     if (inputData == nil) return nil;
     NSMutableData *digest = [NSMutableData dataWithLength:CC_SHA256_DIGEST_LENGTH];
     CC_SHA256(inputData.bytes, (CC_LONG)inputData.length, digest.mutableBytes);
     return [self toHex:digest];
 }
 
-+ (nullable NSString *)sha512:(NSString *)input {
-    NSData *inputData = [self utf8:input];
++ (nullable NSString *)sha512:(NSString *)input encoding:(NSString *)encoding {
+    NSData *inputData = [self bytesFrom:input encoding:encoding];
     if (inputData == nil) return nil;
     NSMutableData *digest = [NSMutableData dataWithLength:CC_SHA512_DIGEST_LENGTH];
     CC_SHA512(inputData.bytes, (CC_LONG)inputData.length, digest.mutableBytes);

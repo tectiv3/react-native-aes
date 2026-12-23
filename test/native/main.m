@@ -30,12 +30,12 @@ int main(void) {
             else if ([call isEqualToString:@"decrypt"]) r = [AesCrypt decrypt:arg(f, 2) key:arg(f, 3) iv:arg(f, 4) algorithm:arg(f, 5) encoding:arg(f, 6)];
             else if ([call isEqualToString:@"encryptGcm"]) r = [AesCrypt encryptGcm:arg(f, 2) key:arg(f, 3) iv:arg(f, 4) aad:arg(f, 5) encoding:arg(f, 6)];
             else if ([call isEqualToString:@"decryptGcm"]) r = [AesCrypt decryptGcm:arg(f, 2) key:arg(f, 3) iv:arg(f, 4) aad:arg(f, 5) encoding:arg(f, 6)];
-            else if ([call isEqualToString:@"pbkdf2"]) r = num(f, 4, &a) && num(f, 5, &b) ? [AesCrypt pbkdf2:arg(f, 2) salt:arg(f, 3) cost:a length:b algorithm:arg(f, 6)] : nil;
-            else if ([call isEqualToString:@"hmac256"]) r = [AesCrypt hmac256:arg(f, 2) key:arg(f, 3)];
-            else if ([call isEqualToString:@"hmac512"]) r = [AesCrypt hmac512:arg(f, 2) key:arg(f, 3)];
-            else if ([call isEqualToString:@"sha1"]) r = [AesCrypt sha1:arg(f, 2)];
-            else if ([call isEqualToString:@"sha256"]) r = [AesCrypt sha256:arg(f, 2)];
-            else if ([call isEqualToString:@"sha512"]) r = [AesCrypt sha512:arg(f, 2)];
+            else if ([call isEqualToString:@"pbkdf2"]) r = num(f, 5, &a) && num(f, 6, &b) ? [AesCrypt pbkdf2:arg(f, 2) salt:arg(f, 3) saltEncoding:arg(f, 4) cost:a length:b algorithm:arg(f, 7)] : nil;
+            else if ([call isEqualToString:@"hmac256"]) r = [AesCrypt hmac256:arg(f, 2) encoding:arg(f, 3) key:arg(f, 4) keyEncoding:arg(f, 5)];
+            else if ([call isEqualToString:@"hmac512"]) r = [AesCrypt hmac512:arg(f, 2) encoding:arg(f, 3) key:arg(f, 4) keyEncoding:arg(f, 5)];
+            else if ([call isEqualToString:@"sha1"]) r = [AesCrypt sha1:arg(f, 2) encoding:arg(f, 3)];
+            else if ([call isEqualToString:@"sha256"]) r = [AesCrypt sha256:arg(f, 2) encoding:arg(f, 3)];
+            else if ([call isEqualToString:@"sha512"]) r = [AesCrypt sha512:arg(f, 2) encoding:arg(f, 3)];
             else if ([call isEqualToString:@"randomKey"]) r = num(f, 2, &a) ? [AesCrypt randomKey:a] : nil;
             else if ([call isEqualToString:@"randomUuid"]) r = [AesCrypt randomUuid];
             if (r == nil) {

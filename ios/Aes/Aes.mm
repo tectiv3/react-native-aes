@@ -47,37 +47,42 @@ RCT_EXPORT_MODULE()
            resolve, reject);
 }
 
-- (void)pbkdf2:(NSString *)password salt:(NSString *)salt cost:(double)cost length:(double)length
-     algorithm:(NSString *)algorithm resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+- (void)pbkdf2:(NSString *)password salt:(NSString *)salt saltEncoding:(NSString *)saltEncoding cost:(double)cost
+        length:(double)length algorithm:(NSString *)algorithm resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     NSInteger costValue = 0;
     NSInteger lengthValue = 0;
     NSString *result = nil;
     if (integerInRange(cost, 1, NSIntegerMax, &costValue) && integerInRange(length, 1, NSIntegerMax, &lengthValue)) {
-        result = [AesCrypt pbkdf2:password salt:salt cost:costValue length:lengthValue algorithm:algorithm];
+        result = [AesCrypt pbkdf2:password salt:salt saltEncoding:saltEncoding cost:costValue length:lengthValue algorithm:algorithm];
     }
     settle(result, @"keygen_fail", @"Key derivation failed: invalid parameters", resolve, reject);
 }
 
-- (void)hmac256:(NSString *)data key:(NSString *)key
+- (void)hmac256:(NSString *)data encoding:(NSString *)encoding key:(NSString *)key keyEncoding:(NSString *)keyEncoding
         resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    settle([AesCrypt hmac256:data key:key], @"hmac_fail", @"HMAC failed: invalid key or text", resolve, reject);
+    settle([AesCrypt hmac256:data encoding:encoding key:key keyEncoding:keyEncoding],
+           @"hmac_fail", @"HMAC failed: invalid key or text", resolve, reject);
 }
 
-- (void)hmac512:(NSString *)data key:(NSString *)key
+- (void)hmac512:(NSString *)data encoding:(NSString *)encoding key:(NSString *)key keyEncoding:(NSString *)keyEncoding
         resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    settle([AesCrypt hmac512:data key:key], @"hmac_fail", @"HMAC failed: invalid key or text", resolve, reject);
+    settle([AesCrypt hmac512:data encoding:encoding key:key keyEncoding:keyEncoding],
+           @"hmac_fail", @"HMAC failed: invalid key or text", resolve, reject);
 }
 
-- (void)sha1:(NSString *)text resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    settle([AesCrypt sha1:text], @"sha1_fail", @"Hash failed: invalid text", resolve, reject);
+- (void)sha1:(NSString *)text encoding:(NSString *)encoding
+     resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    settle([AesCrypt sha1:text encoding:encoding], @"sha1_fail", @"Hash failed: invalid text", resolve, reject);
 }
 
-- (void)sha256:(NSString *)text resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    settle([AesCrypt sha256:text], @"sha256_fail", @"Hash failed: invalid text", resolve, reject);
+- (void)sha256:(NSString *)text encoding:(NSString *)encoding
+     resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    settle([AesCrypt sha256:text encoding:encoding], @"sha256_fail", @"Hash failed: invalid text", resolve, reject);
 }
 
-- (void)sha512:(NSString *)text resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    settle([AesCrypt sha512:text], @"sha512_fail", @"Hash failed: invalid text", resolve, reject);
+- (void)sha512:(NSString *)text encoding:(NSString *)encoding
+     resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    settle([AesCrypt sha512:text encoding:encoding], @"sha512_fail", @"Hash failed: invalid text", resolve, reject);
 }
 
 - (void)encryptGcm:(NSString *)data key:(NSString *)key iv:(NSString *)iv aad:(NSString *)aad
