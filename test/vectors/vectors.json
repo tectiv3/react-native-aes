@@ -1,0 +1,1962 @@
+{
+ "checks": [
+  {
+   "group": "aes",
+   "name": "encrypt aes-128-cbc (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "Rq+Ls/6X0ASt78iQpt9bH64y5DA8s6Ig/T0Efqap/5XQjuCZUPRGmqwkjncXchgMr20naPwZ6Krq6XAKYa7/z75y5p6qdRsHf/Q+FHpxpLs="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-128-cbc (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "Rq+Ls/6X0ASt78iQpt9bH64y5DA8s6Ig/T0Efqap/5XQjuCZUPRGmqwkjncXchgMr20naPwZ6Krq6XAKYa7/z75y5p6qdRsHf/Q+FHpxpLs=",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "encrypt aes-128-ctr (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "gVuAuzTUOo4Vfv4vk4okilSmpeJaX8KYuZu6VKtSBW8uWL3MLKuggvjjv8kiW00DJsb+4/HMAAGtpTIR+1MXrA=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-128-ctr (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "gVuAuzTUOo4Vfv4vk4okilSmpeJaX8KYuZu6VKtSBW8uWL3MLKuggvjjv8kiW00DJsb+4/HMAAGtpTIR+1MXrA==",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "encrypt aes-192-cbc (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-192-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "ebzOAtbtdxqkQEHaHS75gJvNMDq67wL4r5+Mz0+fQd6Oklu4rpqd6hg2mpiDpzV3dlRCYwsUpRHJfqcimDpFCX4m7jDXIJqf3TydsFjwUkI="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-192-cbc (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "ebzOAtbtdxqkQEHaHS75gJvNMDq67wL4r5+Mz0+fQd6Oklu4rpqd6hg2mpiDpzV3dlRCYwsUpRHJfqcimDpFCX4m7jDXIJqf3TydsFjwUkI=",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-192-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "encrypt aes-192-ctr (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-192-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "czz7EVYsRPCbsQL/SJ4I9DUBSpnj0rd47NE8mnqVOY2bUEaa808Br5c92LAH7VqwyV8+Y2YYUjP1/q+FxYJEWQ=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-192-ctr (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "czz7EVYsRPCbsQL/SJ4I9DUBSpnj0rd47NE8mnqVOY2bUEaa808Br5c92LAH7VqwyV8+Y2YYUjP1/q+FxYJEWQ==",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-192-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "encrypt aes-256-cbc (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-256-cbc (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "encrypt aes-256-ctr (#16 #25)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "9xa6H+Yv04z4WwC14izfd9YaZrPCmwkx+MnSuDUkdUWNFYOHzJreJImm2e50xw9AhsE3NYMpxt7506jMEZ8d5A=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "decrypt aes-256-ctr (#20 #36)",
+   "call": "decrypt",
+   "args": [
+    "9xa6H+Yv04z4WwC14izfd9YaZrPCmwkx+MnSuDUkdUWNFYOHzJreJImm2e50xw9AhsE3NYMpxt7506jMEZ8d5A==",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "ctr 128-bit counter carry",
+   "call": "encrypt",
+   "args": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "0000000000000000ffffffffffffffff",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "3oOjJIWYBWMghU5ZD8SHpyllrZfiEFMF3OfpsBQ3Ars4vUSX6pdVHA=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "ctr counter wraps at 2^128",
+   "call": "encrypt",
+   "args": [
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "ffffffffffffffffffffffffffffffff",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "keGcZTTfCKIr/2kDJfcvloroeM5SMeeo0YviEqVWD/iIJQ7WMsHnnQ=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "cbc empty plaintext",
+   "call": "encrypt",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "l0tBJzjlD0XH+dslQT8nSw=="
+   }
+  },
+  {
+   "group": "aes",
+   "name": "ctr empty plaintext",
+   "call": "encrypt",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": ""
+   }
+  },
+  {
+   "group": "aes",
+   "name": "ctr decrypt empty",
+   "call": "decrypt",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": ""
+   }
+  },
+  {
+   "group": "aes",
+   "name": "cbc decrypt empty -> reject",
+   "call": "decrypt",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "leading BOM kept",
+   "call": "decrypt",
+   "args": [
+    "6RAyelow/9gbio2KzonYmw==",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "﻿hello"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "plaintext not UTF-8 -> reject (#65)",
+   "call": "decrypt",
+   "args": [
+    "YsP4uPBuk6Bfpw3moccHmw==",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "aes",
+   "name": "cbc wrong key -> reject",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "encryptGcm 128 aad",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "i0semdS3U2RtVQ919NnDtYiIZvRxajz1b6acPBMt/fMZYA3UWA4ivIWmxx3vdoNGP0o9Kf66hnxEuA0LAcSkAz0FARJgY/5PUXAe3raPhXs="
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "decryptGcm 128 aad",
+   "call": "decryptGcm",
+   "args": [
+    "i0semdS3U2RtVQ919NnDtYiIZvRxajz1b6acPBMt/fMZYA3UWA4ivIWmxx3vdoNGP0o9Kf66hnxEuA0LAcSkAz0FARJgY/5PUXAe3raPhXs=",
+    "000102030405060708090a0b0c0d0e0f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "encryptGcm 192 aad",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "TEHS1B9vCc6br/AToxnbed4z4ut2clcCLmtVpk1X5TzqYPtG/FXT11xMzih3ebrGl1CDnfsKWdbIaW1x/KFsAMnVXc9Z/Yoyc6IDcvZPl0k="
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "decryptGcm 192 aad",
+   "call": "decryptGcm",
+   "args": [
+    "TEHS1B9vCc6br/AToxnbed4z4ut2clcCLmtVpk1X5TzqYPtG/FXT11xMzih3ebrGl1CDnfsKWdbIaW1x/KFsAMnVXc9Z/Yoyc6IDcvZPl0k=",
+    "000102030405060708090a0b0c0d0e0f1011121314151617",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "encryptGcm 256 aad",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4btEOj4ZEUz3+q6zQiRJzE8="
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "decryptGcm 256 aad",
+   "call": "decryptGcm",
+   "args": [
+    "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4btEOj4ZEUz3+q6zQiRJzE8=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "encryptGcm no aad",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4cis1YD1mRRoVZTiJIJXhK0="
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "decryptGcm no aad",
+   "call": "decryptGcm",
+   "args": [
+    "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4cis1YD1mRRoVZTiJIJXhK0=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "The quick brown fox jumps over the lazy dog 0123456789 é中🙂"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "encryptGcm empty plaintext",
+   "call": "encryptGcm",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "lawGdFMuEjFM2wuWncOtbw=="
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "decryptGcm empty plaintext",
+   "call": "decryptGcm",
+   "args": [
+    "lawGdFMuEjFM2wuWncOtbw==",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": ""
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "tampered ciphertext -> reject",
+   "call": "decryptGcm",
+   "args": [
+    "Nc0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4btEOj4ZEUz3+q6zQiRJzE8=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_gcm_fail",
+    "message": "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "tampered tag -> reject",
+   "call": "decryptGcm",
+   "args": [
+    "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4btEOj4ZEUz3+q6zQiRJzE4=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_gcm_fail",
+    "message": "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "wrong aad -> reject",
+   "call": "decryptGcm",
+   "args": [
+    "NM0LOzBniPL1q3dCKQTEBcExzd9gxWB6Xt3vvtOOHYBB6LR70cPQAuFpwW1vX8OmmNTSZ0K4Q0wfq35NCzkI4btEOj4ZEUz3+q6zQiRJzE8=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "other",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_gcm_fail",
+    "message": "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "shorter than tag -> reject",
+   "call": "decryptGcm",
+   "args": [
+    "AAAAAAAAAAAAAAAAAAAA",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_gcm_fail",
+    "message": "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "16-byte IV -> reject",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_gcm_fail",
+    "message": "GCM encryption failed: invalid key, IV, encoding or data"
+   }
+  },
+  {
+   "group": "gcm",
+   "name": "20-byte key -> reject",
+   "call": "encryptGcm",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f10111213",
+    "808182838485868788898a8b",
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_gcm_fail",
+    "message": "GCM encryption failed: invalid key, IV, encoding or data"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 sha1 1000/256 (#41)",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1000,
+    256,
+    "sha1"
+   ],
+   "expect": {
+    "resolve": "6e88be8bad7eae9d9e10aa061224034fed48d03fcbad968b56006784539d5214"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 sha256 1000/256 (#41)",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "632c2812e46d4604102ba7618e9d6d7d2f8128f6266b4a03264d2a0460b7dcb3"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 sha512 1000/256 (#41)",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1000,
+    256,
+    "sha512"
+   ],
+   "expect": {
+    "resolve": "afe6c5530785b6cc6b1c6453384731bd5ee432ee549fd42fb6695779ad8a1c5b"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 136 bits",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    2,
+    136,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "ae4d0c95af6b46d32d0adff928f06dd02a"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 8192 bits multi-block",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    3,
+    8192,
+    "sha1"
+   ],
+   "expect": {
+    "resolve": "6b4e26125c25cf21ae35ead955f479ea2e71f6ff9e400029f04810eece31355533bb2ed348e604da707cc4562f85fe120c5c3f28ae007805d5e5fa11c0aa19fbfd399d4346298c4d98ad3f7af428400a1c420c887a81f168d3ae12d89112f6e7f205b7f3c8a327fc5b033ca15fbe4898095b7fe19a5f1146b446222642381029602017d4128fdc1b54d796b5176b075da92f01373dc452741f671be66ae3da50f5bfe7310d44c18294c2a0e17bd3cdbcf587d3da15d180bc5291a3d233406e72eb14dfe55511eabe09f5b8f1b957f5a8ef3610b398016af7576f8060258b90e71e3df156539f9f06ac43097ddeed20c8677126db441969ed94a3d89e56a3fdc29fd3a31d08d561be7bb3052ffabf69df4e619546696e7bc9405fe038ef61652d1da1f9e0e80122de0266f50aba1223801bc90ad4a49a23c3c7c1d86027ab2aa496f044e70ab18e82851300b7d76549ad51c07b50a03ba9d907835931acea09b001e353ebfeb037048903f08b17e541ebb2e7a6014d958634f4d643ed1286c49f7ba5fd358b9d59116fca86399a4bbb8fa14ba4c10b97cca49d51368c995bdd79ba88122464bea880625ef904dba78c4369ee2ea90320f60677137d4d5791751d0fd884d4909830c41417ed7807eea18d3276a17e443e9296802953a3f159a8b76c2ad6a426bfff5789f340d371dacf8c7fe66efaea7a8319ecd96bd182f98fa42193299fc48ca8b78a02b54290d3fc896d994f61fb5f9b3b26021671b511b7d91e5123a0dcd05ed3d7f6b45d780127b0791fb8fc5ffc250d4b58c50e8f3c5cd13126e2aeeae96f85f2b4b019d52f7f01d41bbfe72727c740dff31fc015666c087a9ac9500623424530881d63bd1e85964007d677a9867e71308a6e965d9f8f7d2291d01acc371514c3e66c3b009cd0ff4f98cec54faf223e2b86d89f39099cbe6ca1080acd57297ce95dc8e1912c32b8011f0743c0070c43f02310a3b2151c808d76100add48f14434786032bf225f720d1f21866af4dafbc3eb24fb9d7ff660c12d1882152f32d1f7f096159f3f2d2dafa44ab3ca25912ae09aebb87a8057b56fe7e2d1001daa32392130ad503515709a5d2ebad44694f0ab2395a65dbe23ac6ffb709bc35ec05a1fc1905005eb2bacb4d869ee7c8758c8319c2c32f6b4d6db2cdf99d4b5d00f58a35cd4476903014233191c76979d2bfaf3d4dbfa69007e5b0cfa786801d75541abdd1348ee58c4f9f70946410f45e08a6d9d33be55d6d71e72735fcc5b1651a9e1e2d994f33a779a5e51f174cdf68639c1367cd007d889b4d91db1e0f1336b322b35ec4efabf2e0323b08c51988dea64f0556ff123e9fd664acca94d97e9025475d4f3cabbd333585d356659dbb324b451d2197fe4a57011e4987cbb5d4e96769af599872875d682b917418741049cee5fa3500b41595202"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 empty password",
+   "call": "pbkdf2",
+   "args": [
+    "",
+    "salt",
+    "utf8",
+    10,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "4c9d748ae0f9043b42a414cc80500da37a3ed69977ca443c31516f585f6449c5"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 unicode",
+   "call": "pbkdf2",
+   "args": [
+    "pässwörd🙂",
+    "sälz",
+    "utf8",
+    5,
+    512,
+    "sha512"
+   ],
+   "expect": {
+    "resolve": "e0239ada91d0f6d30ef37288e075c854881d8c30584d8a1c7f221c5d9d07aeb48fbea482fa567901d92470518fcdd7051ccac35a44471da4e9dc1ce01599026b"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "cost 0 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    0,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "cost 1.5 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1.5,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "length 120 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1,
+    120,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "length 130 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1,
+    130,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "length 8200 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1,
+    8200,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 empty salt",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "",
+    "utf8",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "26939681d19995a2cefb7b90d13e1343f09b30f0abbd07416a23b9bc3c5b3536"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 binary salt as hex",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "ff00c328000102030405060708090a0b",
+    "hex",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "929bd6d6605b225f9d0b977e3f854158478030b0d2ce014f0dcd8f5dfbb06784"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 binary salt as base64",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "/wDDKAABAgMEBQYHCAkKCw==",
+    "base64",
+    1000,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "resolve": "929bd6d6605b225f9d0b977e3f854158478030b0d2ce014f0dcd8f5dfbb06784"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 odd hex salt -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "abc",
+    "hex",
+    1,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "pbkdf2 unknown salt encoding -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "latin1",
+    1,
+    256,
+    "sha256"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "pbkdf2",
+   "name": "md5 -> reject",
+   "call": "pbkdf2",
+   "args": [
+    "password",
+    "salt",
+    "utf8",
+    1,
+    256,
+    "md5"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "keygen_fail",
+    "message": "Key derivation failed: invalid parameters"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "9eb1ec523b0e41a36bad08ceac9e5be9c979e19a062f15f72354c2cba25a66b1"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 empty data",
+   "call": "hmac256",
+   "args": [
+    "",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "d38b42096d80f45f826b44a9d5607de72496a415d3f4a1a8c88e3bb9da8dc1cb"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 200-byte key",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "4d1cdbeaf0681acd65e401d6dcef6fecb34535acbd97441cfe0f9aa305ba3dbb"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 empty key -> reject",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 odd key -> reject",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "abc",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "a2ed8b0e8a0de83a6f22e39de9b035a543f4e0800bafa2af01d2c246bc72a7be54473e685baf70dfa42961fa0f929f8c95f53a7a06d943ffdaa6b89d1ed24824"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 empty data",
+   "call": "hmac512",
+   "args": [
+    "",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "b04a70f45e9529968060f0026344d5f4da59f1c3ce228245f6bb088d7b8aa9fc8f5f3c2a48027e48338de0fbec7d9d8fed963ae333d2b9c5704e2e95864ec78b"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 200-byte key",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "d5f4eae841557f2011f65e2be932230983a3bf98801cfe5cc2b403aab7984d2291111e437e437767ab9f76bb447d6629ba8fad1182e0446fcbcc70b665c5441e"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 empty key -> reject",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 odd key -> reject",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "abc",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 (#30)",
+   "call": "sha1",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "a4c50f35e607febd46dbd4b6cbddca46c6020970"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 empty",
+   "call": "sha1",
+   "args": [
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 (#30)",
+   "call": "sha256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "cf10ef6da6e4617b66ef276ab1b160151bb4df869da191f2e86339a939ca2969"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 empty",
+   "call": "sha256",
+   "args": [
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 (#30)",
+   "call": "sha512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "58bd3be722065815140d9ce10587caad2ee7d8a5171e21a533cdaae0ffdf00d6d4b9fb58fcb6f674d54e2767dbec22024c66d5a5d00b20a281105dcbc9b96c51"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 empty",
+   "call": "sha512",
+   "args": [
+    "",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 text key (#47)",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "whsec_abc=",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "c1045db6b54d8f767342e1a0054ef2b05028f2841ce0cfd581db884a14ea0ed9"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 base64 key",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "51b2b6d070534dc1bf8a4d27930e4fcc5a30a757cee33da9fb3c44ff55db02f3"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 binary data as base64",
+   "call": "hmac256",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "146af751b9a94ac1d59858a7a1c162572fe7a443fc1b8bad361bcda6072fc735"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 binary data as hex",
+   "call": "hmac256",
+   "args": [
+    "fffe0062696e617279",
+    "hex",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "146af751b9a94ac1d59858a7a1c162572fe7a443fc1b8bad361bcda6072fc735"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac256 unknown encoding -> reject",
+   "call": "hmac256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 text key (#47)",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "whsec_abc=",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "09f36a7a0f50a934270c5244d71549cff9838f76c1d6e5ffd37bc97709873e22a0588004d684fa34035bcbecc165d9754eaff0bf84b14048f7304581ccb3d9b4"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 base64 key",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "utf8",
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "6c92cbb95aca34dd1ac988afb74493747d40c3017339777e4139abb000bbd712f896b957b2eb64df618a8f520fedfb3737880eb092948159ebad06ce9a30d326"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 binary data as base64",
+   "call": "hmac512",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "1cbafa7880991bc32904bb2444d0226e8a84df811762cd1ef047bd20db773d865881785584d8bf90f723377891c3fd0ebdce2b49c513e7bf03ca0afc6c8128df"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 binary data as hex",
+   "call": "hmac512",
+   "args": [
+    "fffe0062696e617279",
+    "hex",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "resolve": "1cbafa7880991bc32904bb2444d0226e8a84df811762cd1ef047bd20db773d865881785584d8bf90f723377891c3fd0ebdce2b49c513e7bf03ca0afc6c8128df"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "hmac512 unknown encoding -> reject",
+   "call": "hmac512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "hmac_fail",
+    "message": "HMAC failed: invalid key or text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 binary as base64",
+   "call": "sha1",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "132fc8539b71cb2f8ccf6f0e8d6abff00be952f9"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha1 unknown encoding -> reject",
+   "call": "sha1",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha1_fail",
+    "message": "Hash failed: invalid text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 binary as base64",
+   "call": "sha256",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "7558fff372a1af85660fee0328c00bbde492dd07e83a8ef18d7f0a5ba199e6c3"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha256 unknown encoding -> reject",
+   "call": "sha256",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha256_fail",
+    "message": "Hash failed: invalid text"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 binary as base64",
+   "call": "sha512",
+   "args": [
+    "//4AYmluYXJ5",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "8a9153a47c008b4fcf52feedee390a17de7d022f04222ba0fd82b0334a66584e0a6efe53bfb5d28704e2cd4d332d5c31efd463defcef20d08923e8cb5888db41"
+   }
+  },
+  {
+   "group": "hash",
+   "name": "sha512 unknown encoding -> reject",
+   "call": "sha512",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "sha512_fail",
+    "message": "Hash failed: invalid text"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "odd-length key",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "non-hex key (#47)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "zz0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "fullwidth digit in key",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "０00102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "uppercase hex key ok",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "resolve": "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E="
+   }
+  },
+  {
+   "group": "strict",
+   "name": "16B key for aes-256-cbc (#101)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "32B key for aes-128-ctr (#61 #63)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-ctr",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "15B IV (#101)",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "000102030405060708090a0b0c0d0e",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "64B key and 32B IV -> reject (#70)",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "30303031303230333034303530363037303830393061306230633064306530663130313131323133313431353136313731383139316131623163316431653166",
+    "3430343134323433343434353436343734383439346134623463346434653466",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "uppercase algorithm",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "AES-256-CBC",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "unknown algorithm",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-ecb",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "base64 with newline",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rW\ndrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "base64 without padding",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "base64 invalid chars",
+   "call": "decrypt",
+   "args": [
+    "!!!!",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "strict",
+   "name": "base64url alphabet",
+   "call": "decrypt",
+   "args": [
+    "e_AGuFJ7cA-PafN1Z337MQ==",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "encrypt binary cbc (#77)",
+   "call": "encrypt",
+   "args": [
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "WU2AD60CvxKQD0Tem09dD0yoERML/7QmnZoqlUBlhAt+KHkyJ8YxzmiaCFEKQxtRCX/aNNdu/mrOW6gCkOJhXMeyl49gyPDEQkyfVdSW1nHpZUDFU4DJM/sKfptP+oF5VPmg2DQRcV37gq1tDLmJuWCuFAfXGB9PW0JTf/X/ok908pkMLltV9zFNlD5Dq7lEnfvzMZUnSkCevOFxXPjCG0MrkrVgZmgA0L3Y5PSkBV10rC1hn7yubp8gbS2X15YkBuYijc9WrJfQ2bzUaENcvMbewS89ER6BGSVQzvvHd651SHLBoP+q6AR4jmOabpvn9xdYq5NKUi3zUtIfNV+/IbfDBkXHOz79nxYxtvp5Wvk3Msb7QHt55UY5DBsGFje6"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decrypt binary cbc (#65)",
+   "call": "decrypt",
+   "args": [
+    "WU2AD60CvxKQD0Tem09dD0yoERML/7QmnZoqlUBlhAt+KHkyJ8YxzmiaCFEKQxtRCX/aNNdu/mrOW6gCkOJhXMeyl49gyPDEQkyfVdSW1nHpZUDFU4DJM/sKfptP+oF5VPmg2DQRcV37gq1tDLmJuWCuFAfXGB9PW0JTf/X/ok908pkMLltV9zFNlD5Dq7lEnfvzMZUnSkCevOFxXPjCG0MrkrVgZmgA0L3Y5PSkBV10rC1hn7yubp8gbS2X15YkBuYijc9WrJfQ2bzUaENcvMbewS89ER6BGSVQzvvHd651SHLBoP+q6AR4jmOabpvn9xdYq5NKUi3zUtIfNV+/IbfDBkXHOz79nxYxtvp5Wvk3Msb7QHt55UY5DBsGFje6",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decrypt binary as utf8 -> reject (#65)",
+   "call": "decrypt",
+   "args": [
+    "WU2AD60CvxKQD0Tem09dD0yoERML/7QmnZoqlUBlhAt+KHkyJ8YxzmiaCFEKQxtRCX/aNNdu/mrOW6gCkOJhXMeyl49gyPDEQkyfVdSW1nHpZUDFU4DJM/sKfptP+oF5VPmg2DQRcV37gq1tDLmJuWCuFAfXGB9PW0JTf/X/ok908pkMLltV9zFNlD5Dq7lEnfvzMZUnSkCevOFxXPjCG0MrkrVgZmgA0L3Y5PSkBV10rC1hn7yubp8gbS2X15YkBuYijc9WrJfQ2bzUaENcvMbewS89ER6BGSVQzvvHd651SHLBoP+q6AR4jmOabpvn9xdYq5NKUi3zUtIfNV+/IbfDBkXHOz79nxYxtvp5Wvk3Msb7QHt55UY5DBsGFje6",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "utf8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "encrypt binary ctr (#77)",
+   "call": "encrypt",
+   "args": [
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-ctr",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "Kusae0WxGas3GJxc/f1KqzLI3cLP8a+ryrvUIM0kIB1BNZSqRt3UrJOcyfsBfmomBevRztLpPdwbYaueKOirCAqPS2PVOaZt/RfeHFg3s94vBbIAiAlVT/ypJIwaLnXa7L4CQ2DxY9FS2m8IUi+LWJfLE/g12aXeBEgONDw0kMhLbuMf1ImiK09JU5wayfn+QCyqOlchGibt5IVQNMz67o1H0q1/M+r78NG3nDh7bqOkYFMXx9uA3YgB78BVRlVy7ZeRrZVCpPIbZTnOc0xI/OC8QYEyiG7f6msaQarikwlpScgMK6VTY2NRDqrEFDnbDleIgVfRtksBxZlqaKk5viQTCZML4oLsPQ1XIycKHpQ5PphjqSmKVCA="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decrypt binary ctr (#77)",
+   "call": "decrypt",
+   "args": [
+    "Kusae0WxGas3GJxc/f1KqzLI3cLP8a+ryrvUIM0kIB1BNZSqRt3UrJOcyfsBfmomBevRztLpPdwbYaueKOirCAqPS2PVOaZt/RfeHFg3s94vBbIAiAlVT/ypJIwaLnXa7L4CQ2DxY9FS2m8IUi+LWJfLE/g12aXeBEgONDw0kMhLbuMf1ImiK09JU5wayfn+QCyqOlchGibt5IVQNMz67o1H0q1/M+r78NG3nDh7bqOkYFMXx9uA3YgB78BVRlVy7ZeRrZVCpPIbZTnOc0xI/OC8QYEyiG7f6msaQarikwlpScgMK6VTY2NRDqrEFDnbDleIgVfRtksBxZlqaKk5viQTCZML4oLsPQ1XIycKHpQ5PphjqSmKVCA=",
+    "000102030405060708090a0b0c0d0e0f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-128-ctr",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "encryptGcm binary",
+   "call": "encryptGcm",
+   "args": [
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "n32R+0ECq9fXzRUxR3OqJKdftf/1aw1JLf2ByrX4OPIuhZ0du7WkLIoWt19MeuSDu/n9SmGdfpGpb+fC2IK0RR0usguyPooBigTGPbpe9hmiVrOIDK+VfbHgi7plaJQfuj+TPS/zrqHDxdYIhXLGZYbiqlRxHyJghOxAgpmPeGcgoaJKkQ+cRl6DcfJ31GanY440XRinll18m2dbyaknS/DDgLagThh9jGsR6FNKe3LdQpo6fqUiFjOxnGyTYvdz57zjcXGbrYrZAXRBcA9gQ4XK3qAM7mYn7yM2y3d+oLA9zp2lmu/JWIgSbp+YxOYiIHh81wcgYqXVkmmEF5MOPJmN6wJ7+NaEj4Senxx7U6V5/B5/sWkClFBKKnsKCo8CBZxjGsvA43gb"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decryptGcm binary",
+   "call": "decryptGcm",
+   "args": [
+    "n32R+0ECq9fXzRUxR3OqJKdftf/1aw1JLf2ByrX4OPIuhZ0du7WkLIoWt19MeuSDu/n9SmGdfpGpb+fC2IK0RR0usguyPooBigTGPbpe9hmiVrOIDK+VfbHgi7plaJQfuj+TPS/zrqHDxdYIhXLGZYbiqlRxHyJghOxAgpmPeGcgoaJKkQ+cRl6DcfJ31GanY440XRinll18m2dbyaknS/DDgLagThh9jGsR6FNKe3LdQpo6fqUiFjOxnGyTYvdz57zjcXGbrYrZAXRBcA9gQ4XK3qAM7mYn7yM2y3d+oLA9zp2lmu/JWIgSbp+YxOYiIHh81wcgYqXVkmmEF5MOPJmN6wJ7+NaEj4Senxx7U6V5/B5/sWkClFBKKnsKCo8CBZxjGsvA43gb",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVpbXF1eX2BhYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "hex plaintext bytes match other tools (#16)",
+   "call": "encrypt",
+   "args": [
+    "MTIzNDU2Nzg5MGFiY2RlZg==",
+    "30393837363534333231717765727479",
+    "17996d093d28ddb3ba695a2e6f58562e",
+    "aes-128-cbc",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "PrQ+N8IK/0xYcswNBNgTFLjzLhEZX0cV7xBMxpxznKs="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "text decrypted as base64",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "VGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZyAwMTIzNDU2Nzg5IMOp5Lit8J+Zgg=="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "empty binary",
+   "call": "encrypt",
+   "args": [
+    "",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "base64"
+   ],
+   "expect": {
+    "resolve": "l0tBJzjlD0XH+dslQT8nSw=="
+   }
+  },
+  {
+   "group": "base64",
+   "name": "malformed base64 data -> reject",
+   "call": "encrypt",
+   "args": [
+    "AAA",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "base64"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "encryptGcm malformed base64 -> reject",
+   "call": "encryptGcm",
+   "args": [
+    "A===",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "",
+    "base64"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_gcm_fail",
+    "message": "GCM encryption failed: invalid key, IV, encoding or data"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "unknown encoding -> reject",
+   "call": "encrypt",
+   "args": [
+    "The quick brown fox jumps over the lazy dog 0123456789 é中🙂",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "hex"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "encrypt_fail",
+    "message": "Encryption failed: invalid key, IV, algorithm, encoding or data"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decrypt unknown encoding -> reject",
+   "call": "decrypt",
+   "args": [
+    "RKC4GgGuNUWgqS9Fv2rWdrvegXmGH03pUBbrdoaqhZNqhdhNFfaBqPw1qHN0AHQkvi6PcIf4WRmlLOTpwx8SSTY1Jgixt4AQkMsTL6Xf59E=",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "404142434445464748494a4b4c4d4e4f",
+    "aes-256-cbc",
+    "latin1"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_fail",
+    "message": "Decryption failed: invalid key, IV, algorithm or encoding, corrupted data, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "base64",
+   "name": "decryptGcm unknown encoding -> reject",
+   "call": "decryptGcm",
+   "args": [
+    "n32R+0ECq9fXzRUxR3OqJKdftf/1aw1JLf2ByrX4OPIuhZ0du7WkLIoWt19MeuSDu/n9SmGdfpGpb+fC2IK0RR0usguyPooBigTGPbpe9hmiVrOIDK+VfbHgi7plaJQfuj+TPS/zrqHDxdYIhXLGZYbiqlRxHyJghOxAgpmPeGcgoaJKkQ+cRl6DcfJ31GanY440XRinll18m2dbyaknS/DDgLagThh9jGsR6FNKe3LdQpo6fqUiFjOxnGyTYvdz57zjcXGbrYrZAXRBcA9gQ4XK3qAM7mYn7yM2y3d+oLA9zp2lmu/JWIgSbp+YxOYiIHh81wcgYqXVkmmEF5MOPJmN6wJ7+NaEj4Senxx7U6V5/B5/sWkClFBKKnsKCo8CBZxjGsvA43gb",
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "808182838485868788898a8b",
+    "header",
+    "utf-8"
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "decrypt_gcm_fail",
+    "message": "GCM decryption failed: invalid key, IV or encoding, authentication failed, or plaintext is not valid UTF-8"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomKey(16)",
+   "call": "randomKey",
+   "args": [
+    16
+   ],
+   "expect": {
+    "match": "^[0-9a-f]{32}$"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomKey(1024)",
+   "call": "randomKey",
+   "args": [
+    1024
+   ],
+   "expect": {
+    "match": "^[0-9a-f]{2048}$"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomKey(0) -> reject",
+   "call": "randomKey",
+   "args": [
+    0
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "random_fail",
+    "message": "Random key generation failed: invalid length"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomKey(1025) -> reject",
+   "call": "randomKey",
+   "args": [
+    1025
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "random_fail",
+    "message": "Random key generation failed: invalid length"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomKey(1.5) -> reject",
+   "call": "randomKey",
+   "args": [
+    1.5
+   ],
+   "expect": {
+    "reject": true
+   },
+   "nativeError": {
+    "code": "random_fail",
+    "message": "Random key generation failed: invalid length"
+   }
+  },
+  {
+   "group": "random",
+   "name": "randomUuid lowercase v4",
+   "call": "randomUuid",
+   "args": [],
+   "expect": {
+    "match": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+   }
+  }
+ ]
+}

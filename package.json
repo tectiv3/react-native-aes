@@ -1,37 +1,117 @@
 {
     "name": "react-native-aes-crypto",
-    "version": "3.3.1",
-    "description": "AES crypto native module for react-native",
-    "main": "index.js",
-    "types": "index.d.ts",
-    "author": "tectiv3",
-    "license": "MIT",
+    "version": "4.0.0",
+    "description": "AES encryption/decryption native module for React Native",
+    "main": "lib/commonjs/index",
+    "module": "lib/module/index",
+    "types": "lib/typescript/index.d.ts",
+    "react-native": "src/index",
+    "source": "src/index",
+    "files": [
+        "src",
+        "lib",
+        "android",
+        "ios",
+        "react-native-aes.podspec",
+        "jest.js",
+        "jest.d.ts",
+        "!android/build",
+        "!android/.gradle",
+        "!android/.idea",
+        "!ios/build",
+        "!**/__tests__",
+        "!**/*.xcuserdatad"
+    ],
+    "scripts": {
+        "prepare": "bob build",
+        "test": "jest",
+        "typecheck": "tsc --noEmit -p tsconfig.build.json",
+        "lint": "eslint src/",
+        "format": "prettier --write src/",
+        "pretest": "bob build"
+    },
     "keywords": [
         "react-native",
-        "react-component",
-        "ios",
-        "android",
         "aes",
         "crypto",
-        "mobile",
-        "async",
-        "sha1",
-        "sha256",
-        "sha512",
+        "encryption",
+        "decryption",
         "pbkdf2",
-        "hmac256",
-        "hmac512",
-        "uuid"
+        "hmac",
+        "sha256",
+        "sha512"
     ],
-    "homepage": "https://github.com/tectiv3/react-native-aes",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/tectiv3/react-native-aes.git"
+    },
+    "author": "tectiv3",
+    "license": "MIT",
     "bugs": {
         "url": "https://github.com/tectiv3/react-native-aes/issues"
     },
-    "repository": {
-        "type": "git",
-        "url": "git://github.com/tectiv3/react-native-aes.git"
+    "homepage": "https://github.com/tectiv3/react-native-aes",
+    "peerDependencies": {
+        "react": ">=19.3.0",
+        "react-native": ">=0.89.0"
     },
-    "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1"
-    }
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^22.19.0",
+        "@types/react": "^19.3.4",
+        "eslint": "^10.17.0",
+        "eslint-config-prettier": "^10.2.0",
+        "jest": "^30.5.2",
+        "react": "19.3.0",
+        "react-native": "0.89.1",
+        "react-native-builder-bob": "^0.44.2",
+        "ts-jest": "^29.4.15",
+        "typescript": "~6.0.3",
+        "typescript-eslint": "^8.76.0"
+    },
+    "jest": {
+        "preset": "ts-jest",
+        "testEnvironment": "node",
+        "roots": [
+            "<rootDir>/src"
+        ],
+        "testPathIgnorePatterns": [
+            "__mocks__"
+        ],
+        "moduleNameMapper": {
+            "^react-native$": "<rootDir>/src/__tests__/__mocks__/react-native.ts"
+        }
+    },
+    "engines": {
+        "node": ">=22.13"
+    },
+    "codegenConfig": {
+        "name": "RNAesSpec",
+        "type": "modules",
+        "jsSrcsDir": "src",
+        "android": {
+            "javaPackageName": "com.tectiv3.aes"
+        },
+        "ios": {
+            "modulesProvider": {
+                "Aes": "Aes"
+            }
+        }
+    },
+    "react-native-builder-bob": {
+        "source": "src",
+        "output": "lib",
+        "targets": [
+            "commonjs",
+            "module",
+            [
+                "typescript",
+                {
+                    "project": "tsconfig.build.json"
+                }
+            ]
+        ]
+    },
+    "packageManager": "pnpm@12.9.0"
 }

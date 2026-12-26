@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, develop, 'hotfix/**', 'release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Reference vectors match the generator
+        run: |
+          uv run --no-project --with cryptography python -I test/vectors/generate.py > test/vectors/vectors.json
+          git diff --exit-code test/vectors/vectors.json
+
+  android-native:
+    name: Android crypto on the JVM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install kotlinc
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/kotlin.zip" \
+            https://github.com/JetBrains/kotlin/releases/download/v2.3.21/kotlin-compiler-2.3.21.zip
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+      - run: test/native/run-android.sh
+
+  ios-native:
+    name: iOS crypto on macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: test/native/run-ios.sh

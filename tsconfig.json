@@ -1,0 +1,28 @@
+{
+    "compilerOptions": {
+        "rootDir": ".",
+        "paths": {
+            "react-native-aes-crypto": ["./src/index"]
+        },
+        "allowUnreachableCode": false,
+        "allowUnusedLabels": false,
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "jsx": "react",
+        "lib": ["esnext"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitReturns": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": "esnext",
+        "types": ["jest", "node"],
+        "verbatimModuleSyntax": false
+    },
+    "exclude": ["lib", "node_modules", "example"]
+}
