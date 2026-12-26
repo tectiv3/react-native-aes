@@ -50,6 +50,7 @@
   files, BLE, request signing, chat messages, testing and migrating from v3
 - TypeScript source with codegen spec; named exports
 - Empty inputs where well defined: empty plaintext, empty hash/HMAC data, empty PBKDF2 password
+- visionOS 1.0 support
 
 ### Changed
 
@@ -62,5 +63,5 @@
 ### Removed
 
 - `pbkdf2Sync`
-- Old architecture (bridge) support, React Native below 0.89, visionOS
+- Old architecture (bridge) support, React Native below 0.89
 - Legacy `react-native link` support, `Aes.xcodeproj`, Swift Package Manager manifest

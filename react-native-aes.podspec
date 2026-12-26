@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
     s.homepage     = package["homepage"]
     s.license      = package["license"]
     s.authors      = package["author"]
-    s.platforms    = { :ios => "15.1" }
+    s.platforms    = { :ios => "15.1", :visionos => "1.0" }
     s.source       = { :git => package["repository"]["url"].delete_prefix("git+"), :tag => "v#{s.version}" }
     s.source_files = "ios/**/*.{h,m,mm,swift}"
     s.swift_version = "5.9"

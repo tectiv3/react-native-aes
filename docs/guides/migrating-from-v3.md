@@ -9,7 +9,7 @@ On this page: [What changed](#what-changed) · [What did I store?](#what-did-i-s
 
 ## What changed
 
-- **Minimum RN 0.89 (New Architecture only)**, iOS 15.1, Android API 24; visionOS is no longer supported
+- **Minimum RN 0.89 (New Architecture only)**, iOS 15.1, Android API 24; visionOS 1.0 supported
 - **Validation is strict and identical on iOS and Android.** v3 accepted, and handled differently per platform:
   null/empty IVs, keys longer than the algorithm needs, odd-length or non-hex strings, base64 with whitespace or
   without padding, and upper-case algorithm names. v4 rejects all of these.
